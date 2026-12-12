@@ -1,5 +1,7 @@
 import { wireScenery, wireBuilding } from './studio-wire.js';
 import { createCast } from './studio-actors.js';
+import { createFountain } from './studio-fountain.js';
+import { createStreet } from './studio-street.js';
 import { along, arrange, actorsAt, routePoints } from './studio-geometry.js';
 
 const escape = text=>String(text??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -62,7 +64,7 @@ function endpoint(place,origin,accent,ink){
   </g>`;
 }
 
-function connectionOverlay(connection,places,wire,signScale){
+function connectionOverlay(connection,places,wire,signs){
   const {from,to,method}=connection;
   const source=Object.hasOwn(places,from)?places[from]:null;
   const target=from!==to&&Object.hasOwn(places,to)?places[to]:null;
@@ -72,13 +74,6 @@ function connectionOverlay(connection,places,wire,signScale){
   if(!source||!target)return markers;
   const path=routePoints({route:[from,to],manual},places);
   const d='M'+path.map(p=>p.join(' ')).join(' L');
-  // Crossing a shorter building can put a flight over its sign. Cut out
-  // those sign rectangles and choose a clear point for the direction arrow.
-  const signs=Object.values(places).map(site=>({
-    x:site.x, y:site.y+(signHeight(site,wire)-430)*site.k,
-    w:77*signScale, h:23*signScale
-  }));
-  const holes=signs.map(({x,y,w,h})=>`M${x-w} ${y-h}h${2*w}v${2*h}h-${2*w}Z`).join('');
   const offsets=Array.from({length:33},(_,i)=>(i+1)/100);
   const t=[.5,...offsets.flatMap(d=>[.5-d,.5+d])].find(p=>{
     const pos=along(path,p);
@@ -87,7 +82,6 @@ function connectionOverlay(connection,places,wire,signScale){
   const mid=along(path,t), next=along(path,t+.01);
   const angle=Math.atan2(next.y-mid.y,next.x-mid.x)*180/Math.PI;
   return `${markers}
-    <clipPath id="preview-lane"><path clip-rule="evenodd" d="M0 0H1200V890H0Z${holes}"/></clipPath>
     <g clip-path="url(#preview-lane)" fill="none" stroke-linecap="round" stroke-linejoin="round">
       <path d="${d}" stroke="${ink}" stroke-width="10" opacity=".72"/>
       <path d="${d}" stroke="${accent}" stroke-width="6" stroke-dasharray="${manual?'13 12':'1 13'}"/>
@@ -99,18 +93,85 @@ function connectionOverlay(connection,places,wire,signScale){
     </g>`;
 }
 
+// The story's active office may already be preparing the next task. Only
+// delivery progress tells us which end of this particular route to light.
+export function deliveryCue(frame, reduced=false) {
+  if(!frame.route)return null;
+  const [from,to]=frame.route;
+  const received=!!frame.arrival||frame.deliveryProgress===1;
+  const progress=received?1:frame.flight?.progress??frame.deliveryProgress??0;
+  const pulse=received?frame.arrival?.progress??(frame.elapsed-frame.start)/1000:progress*2;
+  return {from,to,received,progress,site:received?to:from,
+    pulse:reduced?0:Math.sin(Math.PI*Math.min(1,Math.max(0,pulse)))};
+}
+
+function drawActivity(svg,places,signScale) {
+  const seal=svg.querySelector('#dispatch-seal');
+  const glyph=seal.querySelector('path');
+  const glow=seal.querySelector('ellipse');
+  const trail=svg.querySelector('#dispatch-progress');
+  const landing=svg.querySelector('#dispatch-landing');
+  let previous='';
+  return (cue,path,manual,reduced)=>{
+    const key=cue?JSON.stringify([cue.from,cue.to,cue.received,manual,reduced]):'';
+    if(previous!==key){
+      previous=key;
+      seal.setAttribute('visibility',cue?'visible':'hidden');
+      landing.setAttribute('visibility',cue&&!cue.received?'visible':'hidden');
+      trail.setAttribute('visibility',cue&&!reduced?'visible':'hidden');
+      if(cue){
+        const place=places[cue.site], dir=Math.sign(places[cue.to].x-places[cue.from].x);
+        const x=place.x+dir*(cue.received?-1:1)*100*signScale;
+        const y=place.y+(signHeight(place,false)-430)*place.k;
+        seal.setAttribute('transform',`translate(${x} ${y}) scale(${Math.max(.72,signScale)})`);
+        glyph.setAttribute('d',cue.received?'M-9 0l6 6L10-7':'M-10 0H9M1-8L9 0 1 8');
+        glyph.setAttribute('transform',`scale(${cue.received?1:dir} 1)`);
+        seal.querySelector('circle').setAttribute('fill',cue.received?'#1a5241':'#521828');
+        landing.setAttribute('transform',`translate(${path.at(-1).join(' ')}) scale(1 ${manual?.35:1})`);
+        trail.setAttribute('stroke',manual?'#ffe09d':'#fff9dc');
+      }
+    }
+    if(!cue)return;
+    glow.setAttribute('opacity',.42+.58*cue.pulse);
+    trail.setAttribute('stroke-dashoffset',1-cue.progress);
+  };
+}
+
 export function buildScene(container,city,wire,onSelect) {
   const places=arrange(city.buildings,wire);
   const backdrop=wire?wireScenery():'<image href="./art/square.png" width="1200" height="890" preserveAspectRatio="none"/>';
   const signScale=Math.min(1,...Object.values(places).map(p=>p.k*1.1));
+  const signs=Object.values(places).map(site=>({
+    x:site.x, y:site.y+(signHeight(site,wire)-430)*site.k,
+    w:77*signScale, h:23*signScale
+  }));
+  // The same cutouts protect the shop signs during selection and playback.
+  const holes=signs.map(({x,y,w,h})=>`M${x-w} ${y-h}h${2*w}v${2*h}h-${2*w}Z`).join('');
   const structures=Object.values(places).sort((a,b)=>a.y-b.y).map(b=>building(b,wire,signScale)).join('');
-  container.innerHTML=`<svg viewBox="0 0 1200 890" preserveAspectRatio="xMidYMid slice" role="group" aria-label="${escape(city.name)}. Select a building to inspect its sample history.">${defs}${backdrop}${structures}
-    <g pointer-events="none" fill="none" stroke-linecap="round" stroke-linejoin="round"><path id="route-under" stroke="#371a15" stroke-width="6" opacity=".32"/><path id="route-front" stroke-width="3.5"/></g>
+  container.innerHTML=`<svg viewBox="0 0 1200 890" preserveAspectRatio="xMidYMid slice" role="group" aria-label="${escape(city.name)}. Select a building to inspect its sample history.">${defs}${backdrop}
+    ${wire?'':'<g id="fountain-flow" pointer-events="none" aria-hidden="true"></g>'}
+    ${structures}
+    ${wire?'':'<g id="street-life" pointer-events="none" aria-hidden="true"></g>'}
+    <clipPath id="preview-lane"><path clip-rule="evenodd" d="M0 0H1200V890H0Z${holes}"/></clipPath>
+    <g pointer-events="none" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round" clip-path="url(#preview-lane)">
+      <path id="route-under" stroke="#371a15" stroke-width="6" opacity=".45"/><path id="route-front" stroke-width="3.5"/>
+      ${wire?'':`<path id="dispatch-progress" visibility="hidden" pathLength="1" stroke-width="2.6" stroke-dasharray="1 1"/>
+      <g id="dispatch-landing" visibility="hidden"><circle r="11" stroke="#431e1b" stroke-width="5"/><circle r="11" stroke="#ffe2a0" stroke-width="3"/></g>
+      <g id="dispatch-seal" visibility="hidden">
+        <ellipse rx="40" ry="40" fill="url(#room-aura)"/>
+        <circle r="18" stroke="#ffda91" stroke-width="2.5"/>
+        <path stroke="#fff4cd" stroke-width="4"/>
+      </g>`}
+    </g>
     <g id="actors"></g><g id="connection-preview" pointer-events="none" aria-hidden="true"></g></svg>`;
   const svg=container.firstElementChild;
   const overlay=svg.querySelector('#connection-preview');
   const originalLabel=svg.getAttribute('aria-label');
   const cast=createCast(svg.querySelector('#actors'));
+  const water=svg.querySelector('#fountain-flow'), street=svg.querySelector('#street-life');
+  const fountain=!wire&&createFountain(water), pedestrians=!wire&&createStreet(street);
+  const showActivity=!wire&&drawActivity(svg,places,signScale);
+  const trail=svg.querySelector('#dispatch-progress');
   const route=svg.querySelector('#route-front'), under=svg.querySelector('#route-under');
   const sites=[...svg.querySelectorAll('[data-site]')].map(el=>{
     const id=el.dataset.site;
@@ -124,7 +185,7 @@ export function buildScene(container,city,wire,onSelect) {
     const connectionKey=connection?JSON.stringify([connection.from,connection.to,connection.method,connection.pick]):'';
     if(lastConnection!==connectionKey){
       lastConnection=connectionKey;
-      overlay.innerHTML=connection?connectionOverlay(connection,places,wire,signScale):'';
+      overlay.innerHTML=connection?connectionOverlay(connection,places,wire,signs):'';
       const action=connection?.pick==='to'?'destination':'start';
       svg.setAttribute('aria-label',connection?city.name+'. Select a route '+action+'.':originalLabel);
       for(const {id,hit,label,pin} of sites){
@@ -133,28 +194,43 @@ export function buildScene(container,city,wire,onSelect) {
         pin.setAttribute('visibility',connection?'hidden':'visible');
       }
     }
+    if(!wire){
+      const ambient=!connection&&!reduced&&city.buildings.length>0;
+      if(ambient){
+        fountain(frame.elapsed);
+        pedestrians(frame.elapsed);
+      }
+      for(const group of [water,street]){
+        const display=ambient?'inline':'none';
+        if(group.getAttribute('display')!==display)group.setAttribute('display',display);
+      }
+    }
     if(connection)frame={};
     const path=routePoints(frame,places);
+    const cue=!wire&&path.length?deliveryCue(frame,reduced):null;
     const routeKey=JSON.stringify(path)+String(frame.manual);
     if(lastRoute!==routeKey) {
       lastRoute=routeKey;
       const d=path.length?'M'+path.map(pt=>pt.join(' ')).join(' L'):'';
       route.setAttribute('d',d);under.setAttribute('d',d);
+      trail?.setAttribute('d',d);
       route.setAttribute('stroke',frame.manual?'#ffda83':wire?'#8ee6fc':'#fffbdf');
       route.setAttribute('stroke-dasharray',frame.manual?'9 9':'2 9');
     }
+    if(!wire)showActivity(cue,path,frame.manual,reduced);
     const actors=actorsAt(frame,places,reduced);
     cast(actors,{wire,reduced});
     for(const {id,el,hit,windows,door} of sites){
       const light=frame.roomLighting?.[id];
-      const level=light?.level||0;
+      const dispatch=cue?.from===id&&!cue.received;
+      const level=Math.max(light?.level||0,dispatch ? .6*(reduced?1:1-cue.progress) : 0);
       const place=places[id];
       const open=actors.some(a=>a.kind==='person'&&Math.abs(a.x-place.x)<18&&Math.abs(a.y-place.y)<25);
       door.setAttribute('opacity',open?'1':'0');
       windows.setAttribute('opacity',Math.min(1,level*(wire?.68:.85)+(reduced?0:(light?.burst||0)*.4)).toFixed(2));
       const current=connection?id===connection.from||id===connection.to:id===selection;
       if(hit.getAttribute('aria-pressed')!==String(current))hit.setAttribute('aria-pressed',String(current));
-      el.classList.toggle('is-working',id===frame.active&&level>0);
+      el.classList.toggle('is-working',cue?id===cue.site:id===frame.active&&level>0);
     }
   };
 }

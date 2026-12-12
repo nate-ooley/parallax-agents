@@ -20,6 +20,14 @@ const palettes = [
   ['#92634e', '#bd906c', '#4c4542', '#edbd90', '#7c4827'],
 ];
 const courier = ['#212e45', '#425670', '#b49673', '#d9a078', '#36251e'];
+const streetCoats = [
+  ['#226662', '#78a49a', '#393139', '#eeb084', '#5d3220'],
+  ['#b87531', '#ffd696', '#26464f', '#974e35', '#231818'],
+  ['#903f45', '#d68370', '#4e3935', '#f1bd96', '#8d4a2e'],
+  ['#416343', '#93a575', '#584033', '#d99967', '#442d23'],
+  ['#d1b28b', '#fff0c7', '#463738', '#9f6549', '#2b1d1c'],
+  ['#735573', '#c39ba8', '#343341', '#e1a379', '#69402d'],
+];
 
 function seedFor(id) {
   let seed = 0;
@@ -61,8 +69,9 @@ function arm(side, jacket, accent, skin, ink, shirt) {
   </g>`;
 }
 
-function personArt(seed, wire, carrying, featured) {
-  const [coat, light, pants, complexion, locks] = carrying ? courier : palettes[seed % palettes.length];
+function personArt(seed, wire, carrying, featured, stroller) {
+  const colors = stroller ? streetCoats : palettes;
+  const [coat, light, pants, complexion, locks] = carrying ? courier : colors[seed % colors.length];
   const paper = '#0e2139';
   const gold = '#ffce69';
   const stroke = featured || carrying ? gold : '#c3d9e5';
@@ -87,6 +96,8 @@ function personArt(seed, wire, carrying, featured) {
       <path d="M-3.7-17.5-1.7-19.7 2.9-10.2 3.2.75M-3.6-4H-.2M2-15.2 4.15-17.3" stroke="${accent}" stroke-width=".72" fill="none"/>
       <path d="M-2.6-18.2-2-13.4-.45-13.4-.85-12.1 3.2-8.5" stroke="${accent}" stroke-width=".65" fill="${jacket}"/>
       <circle cx="2" cy="-6.6" r=".52" fill="${wire ? stroke : '#d9b678'}"/>
+      ${stroller ? `<path d="M-5-8-5.5 6Q-1 8 5 6L4-8" fill="${jacket}" stroke="${ink}" stroke-width=".52"/>
+        <path d="M-3-19 4-20 2-17 4-10 1-11 0-17Z" fill="${seed%2 ? '#34504a' : '#ffcf82'}"/>` : ''}
       <g data-part="head" transform="translate(0 -21)">
         ${longHair ? `<path d="M-2.4-6.5Q-6.3-3.4-5.1 3.6L-2 5-.8-2Z" fill="${hair}" stroke="${ink}" stroke-width=".5"/>` : ''}
         <path d="M-3.2-4.7Q-3.2-8.55.1-8.6 3.1-8.65 3.65-5.6L3.62-4.2 4.65-3.1 3.8-2.73 3.75-1.3Q3.35.1 1.85.03L-.6-.25-2.66-2Z" stroke="${ink}" stroke-width=".42" fill="${skin}"/>
@@ -95,6 +106,9 @@ function personArt(seed, wire, carrying, featured) {
         <path d="M-.8-2.45Q-2.4-3.75-1.45-4.35-.68-4.7-.3-3.45" fill="${skin}" stroke="${ink}" stroke-width=".38"/>
         <circle cx="2.8" cy="-4.6" r=".42" fill="${ink}"/>
         <path d="M2.6-1.58 3.55-1.52" fill="none" stroke="${ink}" stroke-width=".36"/>
+        ${stroller && seed%3!==2 ? (seed%2
+          ? '<path d="M-4-6Q-7-10-2-11L1-11.6 5-10 4-7Z" fill="#842f35" stroke="#522326" stroke-width=".6"/>'
+          : '<path d="M-4-6-3-11Q0-12 3-11L4-6 7-5.6-7-5Z" fill="#f4d39a" stroke="#694929" stroke-width=".65"/><path d="M-4-7H4" stroke="#644330" stroke-width="1.5"/>') : ''}
       </g>
       ${carrying ? `<g transform="translate(-3.2 -12.4) rotate(-10)">
         <path d="M0 0H8.55L10 1.45V12.8H0Z" fill="${wire ? paper : '#8e2829'}" stroke="${wire ? gold : '#4d1b21'}" stroke-width=".8"/>
@@ -229,9 +243,9 @@ export function createCast(group) {
       const { root, seed } = model;
       const bird = actor.kind === 'pigeon';
       const carrying = actor.carrying || actor.pose === 'carry';
-      const style = `${bird}:${wire}:${!!carrying}:${!!actor.featured}`;
+      const style = `${bird}:${wire}:${!!carrying}:${!!actor.featured}:${!!actor.stroller}`;
       if (model.style !== style) {
-        root.innerHTML = bird ? pigeonArt(wire) : personArt(seed, wire, carrying, actor.featured);
+        root.innerHTML = bird ? pigeonArt(wire) : personArt(seed, wire, carrying, actor.featured, actor.stroller);
         model.parts = Object.fromEntries(Array.from(root.querySelectorAll('[data-part]'), node => [node.dataset.part, node]));
         model.style = style;
       }

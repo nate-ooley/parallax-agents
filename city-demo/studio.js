@@ -10,6 +10,8 @@ const escape=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&
 const format=ms=>Math.floor(ms/60000)+':'+String(Math.floor(ms/1000)%60).padStart(2,'0');
 const motion=matchMedia('(prefers-reduced-motion: reduce)');
 const params=new URLSearchParams(location.search);
+// An embed can request less motion, never override the device preference.
+const reduced=()=>motion.matches||params.get('motion')==='reduce';
 const embed=params.get('embed')==='1';
 if(embed)document.body.classList.add('embed');
 let cities=structuredClone(templates);
@@ -52,7 +54,7 @@ function details(){
       <div class="portrait ${frame.portrait}" aria-hidden="true"></div>
       <div class="handoff"><p class="overline">${frame.route?'Handoff':'In the square'}</p><div class="locations"><span>${escape(frame.from)}</span><span>${escape(frame.to)}</span></div>
       <div class="line" style="--step:${100*progress}%"><b></b><i></i></div>
-      <p class="fine">${type} · ${transit?'In transit':'Sample data'}</p>
+      <p class="fine">${type} · ${transit?'In transit':frame.route?'Received':'Sample data'}</p>
       ${wire?'<p class="note"><span class="legend-gold">━ ━</span> On foot &nbsp; <span class="legend-blue">••••</span> By pigeon</p>':''}</div>`;
     $('#sr-story').textContent=frame.title+'. '+frame.caption;
   }else if(pane==='buildings'){
@@ -96,7 +98,7 @@ function tick(time){
   last=time;update();
   if(frame.waiting){stop();showPane('story');return}
   if(elapsed>=frame.duration){
-    if(!previewRoute&&loop&&!motion.matches&&!(decision||scenario!=='success'))elapsed=0;
+    if(!previewRoute&&loop&&!reduced()&&!(decision||scenario!=='success'))elapsed=0;
     else {stop();return}
   }
   raf=requestAnimationFrame(tick);
@@ -171,8 +173,8 @@ function openCity(next,auto){
   mount();zoomBy(1);resetStory(auto);
 }
 $('#studio').addEventListener('pointerdown',()=>{interacted=true});
-$('#district').onchange=e=>openCity(cities.find(c=>c.id===e.target.value),!motion.matches);
-$('#scenario').onchange=e=>{scenario=e.target.value;resetStory(true)};
+$('#district').onchange=e=>openCity(cities.find(c=>c.id===e.target.value),!reduced());
+$('#scenario').onchange=e=>{scenario=e.target.value;resetStory(!reduced())};
 $('#toggle').onclick=()=>playing?stop():play();
 $('#loop').onclick=()=>{$('#loop').setAttribute('aria-pressed',String(loop=!loop))};
 $('#restart').onclick=()=>{
@@ -192,7 +194,7 @@ $('#details').addEventListener('click',e=>{
   if(btn.hasAttribute('data-back'))showPane('buildings');
   if(btn.dataset.pick){showPane('buildings',btn.dataset.pick);$('#details [data-back]').focus({preventScroll:true})}
   if(btn.hasAttribute('data-modify'))editSite(city.buildings.find(b=>b.id===selection));
-  if(btn.dataset.decision&&frame.waiting){decision=btn.dataset.decision;elapsed=frame.start+3400;resetStory(true,true)}
+  if(btn.dataset.decision&&frame.waiting){decision=btn.dataset.decision;elapsed=frame.start+3400;resetStory(!reduced(),true)}
 });
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
 motion.addEventListener('change',()=>{stop();update()});
@@ -200,19 +202,19 @@ window.addEventListener('pagehide',stop);
 const editSite=initEditor({
   getCity:()=>city,cities,dialog:$('#studio-dialog'),
   stop:()=>{const wasPlaying=playing;stop();return wasPlaying},
-  resume:play,
+  resume:()=>{if(!reduced())play()},
   openCity:(draft,focusId)=>{
     openCity(draft,false);
     if(focusId){
       elapsed=frame.siteTimes?.[focusId]??0;
       update();controls();
     }
-    if(!motion.matches)play();
+    if(!reduced())play();
     (draft.buildings.length?$('#district'):$('#empty [data-add]')).focus({preventScroll:true});
   }
 });
 function renderMap(){
-  draw(frame,selection,motion.matches,connecting?links.state()||{}:null);
+  draw(frame,selection,reduced(),connecting?links.state()||{}:null);
 }
 function setLinkMode(active){
   connecting=active;
@@ -247,7 +249,7 @@ function leaveConnect(){
   $('#empty').hidden=!!city.buildings.length;
   previewRoute=null;
   elapsed=returnTime;
-  resetStory(resumeStory,true);
+  resetStory(resumeStory&&!reduced(),true);
   $('#connect').focus({preventScroll:true});
   revealMap();
 }
@@ -256,7 +258,7 @@ function previewHandoff(route){
   previewRoute=route;
   story=makeRoutePreview(city,route);
   elapsed=0;
-  zoomBy(1);loadClock(!motion.matches);
+  zoomBy(1);loadClock(!reduced());
   $('#back-routes').focus({preventScroll:true});
   revealMap();
 }
@@ -294,6 +296,6 @@ $('#studio').addEventListener('keydown',e=>{
 openCity(city,false);
 const observer=new IntersectionObserver(entries=>{
   if(!entries.some(entry=>entry.isIntersecting))return;
-  observer.disconnect();if(!interacted&&!motion.matches&&!$('#studio-dialog').open)play();
+  observer.disconnect();if(!interacted&&!reduced()&&!$('#studio-dialog').open)play();
 },{threshold:.2});
 observer.observe($('#square'));

@@ -6,6 +6,8 @@ Open `/city-demo/` for the $999 starter package page with the Harbor Home Servic
 
 - Switch between Realistic and Wireframe at the same point in a story. Select a facade with a pointer or the Enter or Space key to read its sample history. Story follows the current action. Activity lists the event history and the booking demo’s connection values and usage estimates.
 - Pause and scrub through the timeline. Replay restarts the scenario. Zoom in, then drag to pan. Reduced motion starts paused and keeps captions and status changes available without moving figures.
+- In Realistic view, an arrow beside the sending app and a trail mark a delivery in progress. A green check marks receipt at the destination. For Gusto the check confirms a simulated handoff only. Passersby, bicycles and fountain water follow the same playback clock without adding events. Connect hides them while you pick endpoints.
+- To request reduced motion for an embed, add `&motion=reduce` to `/city-demo/?embed=1`. The device setting also works automatically.
 - MaidLuxe shows ten fictional employees at Jobber, an n8n schedule, dashboard retrieval, office review and an on-foot delivery to Gusto. The booking story includes a normal inquiry, a retryable calendar failure and a choice to approve or decline an exception.
 
 ## Create
@@ -28,5 +30,6 @@ Run `npm run dev` and `npm test` at the repository root with Node.js 22. The pub
 
 - `studio-story.js` adapts the synthetic booking engine and payroll clock. `studio-routes.js` appends chapters for added companies after a successful sample flow.
 - `studio-scene.js` and `studio-wire.js` draw the two views. `studio-geometry.js` maps paths to entrances and windows. `studio-actors.js` positions figures and limbs from the same timeline.
+- `studio-fountain.js` draws the two fountain cascades over the square. `studio-street.js` supplies the ambient walking and cycling figures independently of the workflow cast.
 - `studio-editor.js` manages draft forms. `studio.js` coordinates the view, playback, inspector and input.
 - `city.js` remains in use by the separate private viewer.

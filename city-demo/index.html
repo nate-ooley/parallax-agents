@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Meet your next three AI team members. Parallax Agents sets up lead response, appointment booking, and follow-up for $999, plus usage. Explore the interactive agent city demo.">
+  <meta name="theme-color" content="#f6f0e5"><meta name="robots" content="noindex,nofollow">
+  <title>Parallax Agents | Your business, in motion.</title>
+  <link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="studio.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header marketing">
+    <a class="wordmark" href="#main" aria-label="Parallax Agents home"><span class="brand-symbol" aria-hidden="true">p<span>✦</span></span><span>parallax<span class="wordmark-sub">AGENTS</span></span></a>
+    <nav aria-label="Main navigation"><a href="#team">Your team</a><a href="#demo">Interactive demo</a><a href="#pricing">The package</a></nav>
+    <a class="button button-outline header-cta" href="https://autocraftstudios.com/booking">Let’s build your team <span aria-hidden="true">↗</span></a>
+  </header>
+  <main id="main">
+    <section class="hero marketing" aria-labelledby="hero-title">
+      <div class="hero-copy"><p class="eyebrow"><span></span> A LITTLE INTELLIGENCE. A WORLD OF POSSIBILITY.</p><h1 id="hero-title">Your business,<br><em>in motion.</em></h1><p class="hero-description">An agent team that responds to leads, books appointments, and follows through. Built for your business. With every action in view.</p><div class="hero-actions"><a class="button button-primary" href="#demo">Meet your agent team <span aria-hidden="true">↘</span></a><span class="hero-note">Three focused roles.<br>One connected workflow.</span></div></div>
+      <div class="hero-aside"><div class="aside-line"></div><p class="eyebrow">LESS CHASING. MORE DOING.</p><p class="aside-message">You run the business.<br>Your team keeps<br><span>the next step moving.</span></p><div class="hero-offer"><strong>$999<span>one-time setup</span></strong><p>Lead response + booking + follow-up<br><span>Usage billed separately.</span></p></div></div>
+    </section>
+
+    <section id="demo" aria-label="Interactive City Studio">
+      <div id="studio" data-view="real">
+        <header class="studio-bar">
+          <div class="studio-wordmark"><a href="../" aria-label="Parallax home">Parallax</a><span>City Studio</span></div>
+          <div class="city-switch"><select id="district" aria-label="Choose city"></select></div>
+          <div class="actions"><button id="new-city">＋ New city</button><button id="add-site" class="solid">＋ Add building</button><button id="city-menu" aria-label="City options" title="City options">•••</button></div>
+        </header>
+        <div class="studio-main">
+          <div class="map">
+            <div class="map-tools">
+              <div class="mode-buttons" role="group" aria-label="City display"><button data-mode="real" aria-pressed="true">Realistic</button><button data-mode="wire" aria-pressed="false">Wireframe</button></div>
+              <button id="connect" aria-pressed="false" aria-controls="links-panel"><svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="17" r="3"/><circle cx="19" cy="7" r="3"/><path d="M8 17h8a2.5 2.5 0 1 0 0-5H8a2.5 2.5 0 1 1 0-5h8"/></svg> Connect</button>
+              <span class="sample-marker"><i></i>Sample<span> playback</span></span>
+            </div>
+            <div id="square"></div>
+            <div class="zoom-tools"><button id="minus" aria-label="Zoom out">−</button><button id="fit">Fit</button><button id="plus" aria-label="Zoom in">+</button></div>
+            <div id="empty" hidden><h3>Your square is ready</h3><p>Add the first business to start its story.</p><button data-add>Add a building</button></div>
+          </div>
+          <aside id="inspector" aria-label="City details">
+            <nav aria-label="Explore the city"><button data-pane="story" aria-pressed="true">Story</button><button data-pane="buildings">Buildings</button><button data-pane="log">Activity</button></nav>
+            <div id="details"></div>
+            <div id="links-panel" hidden></div>
+          </aside>
+          <div class="transport">
+            <button id="toggle" aria-label="Pause"><span aria-hidden="true">Ⅱ</span></button>
+            <button id="restart" aria-label="Replay" title="Replay">↻</button>
+            <span id="now">0:00</span><div class="scrub"><input id="timeline" type="range" min="0" max="70000" step="100" aria-label="Story timeline"><div id="ticks"></div></div><span id="length">1:10</span>
+            <button id="loop" aria-pressed="true" aria-label="Loop story" title="Loop story">↺<span> Loop</span></button>
+            <select id="scenario" aria-label="Choose a scenario"><option value="success">Lead to booking</option><option value="failure">Calendar failure</option><option value="review">Human review</option></select>
+            <button id="back-routes" hidden>← Routes</button>
+          </div>
+          <div class="route-prompt" hidden><span id="route-hint" role="status"></span><button id="leave-connect">Back to story</button></div>
+        </div>
+        <div id="notice" role="status"></div><div id="sr-story" class="studio-sr" aria-live="polite"></div>
+        <dialog id="studio-dialog" aria-labelledby="dialog-title"></dialog>
+      </div>
+    </section>
+    <section id="team" class="team-section marketing"><div class="section-heading"><div><p class="eyebrow">A TEAM WITH A CLEAR JOB TO DO</p><h2>Three roles. One less thing<br>on your plate.</h2></div><p>Connected to your process.<br>Guided by your rules.</p></div><div class="team-grid"><article class="team-card"><span class="team-icon cyan">↗</span><p class="eyebrow">01 / LEAD RESPONSE</p><h3>A warm welcome.<br>A useful next step.</h3><p>Respond to new inquiries, answer approved questions, and collect the details your team needs.</p><div class="team-deliverable"><span>THE HANDOFF</span>A qualified inquiry, ready for booking.</div></article><article class="team-card"><span class="team-icon violet">▦</span><p class="eyebrow">02 / BOOKING</p><h3>From interested<br>to on the calendar.</h3><p>Check availability, help customers choose a time, and record the appointment in your connected calendar.</p><div class="team-deliverable"><span>THE CHECK</span>A booking is complete when the calendar confirms it.</div></article><article class="team-card"><span class="team-icon mint">↻</span><p class="eyebrow">03 / FOLLOW-UP</p><h3>Keep the<br>conversation moving.</h3><p>Send approved confirmations, reminders, and next steps. Stop the sequence when the goal is met or a person takes over.</p><div class="team-deliverable"><span>THE BOUNDARY</span>Your contact preferences and escalation rules.</div></article></div></section>
+    <section class="setup-section marketing"><div><p class="eyebrow">BUILT AROUND YOUR BUSINESS</p><h2>From “we should automate that”<br>to a team with a job.</h2><p class="setup-intro">We define what done looks like before your agents start working.</p></div><ol class="setup-steps"><li><span>01</span><div><h3>Map the work</h3><p>Your services, questions, booking rules, and human handoff.</p></div></li><li><span>02</span><div><h3>Connect your tools</h3><p>One HighLevel account, one calendar, and the agreed communication channels.</p></div></li><li><span>03</span><div><h3>Prove the workflow</h3><p>Test the happy path, failures, duplicate inquiries, and stop conditions.</p></div></li><li><span>04</span><div><h3>Put you in control</h3><p>Review the setup, usage rates, approvals, and operating guide before activation.</p></div></li></ol></section>
+    <section id="pricing" class="pricing-section marketing"><div class="pricing-copy"><p class="eyebrow">YOUR FIRST AGENT TEAM</p><h2>Start focused.<br><em>Build from there.</em></h2><p>Give repetitive work a clear owner. Add more roles when your business is ready.</p><a class="text-link" href="https://autocraftstudios.com/booking">Discuss a custom team <span aria-hidden="true">↗</span></a></div><article class="price-card"><div class="price-card-heading"><span>THE STARTER PACKAGE</span><span class="price-label">3 agent roles</span></div><div class="price">$999 <span>one-time setup</span></div><p class="usage-note">Plus usage. Rates and budget agreed before activation.</p><ul><li>Lead response, booking, and follow-up</li><li>One business location and one connected calendar</li><li>Business knowledge and approved messaging</li><li>HighLevel CRM workflow and human handoff rules</li><li>Workflow testing and a guided setup handoff</li></ul><a class="button button-primary" href="https://autocraftstudios.com/booking">Plan my $999 setup <span aria-hidden="true">↗</span></a><p class="price-fine">A setup consultation, with scope confirmed before payment. Usage, third-party subscriptions, custom integrations, additional locations, and ongoing managed support are separate.</p></article></section>
+    <section class="faq-section marketing"><div><p class="eyebrow">A FEW GOOD QUESTIONS</p><h2>Clear from<br>the beginning.</h2></div><div class="faq-list"><details><summary>What does “plus usage” mean?</summary><p>Running agents can incur AI, messaging, voice, and platform costs depending on your configuration. We confirm the channels, rates, billing method, and budget before activation. The lead demo’s usage figures are illustrative estimates, not a quote.</p></details><details><summary>Is the city showing a real company?</summary><p>No. Harbor Home Services and its activity are sample data. The demo executes a simulated workflow in your browser. A production workspace needs authenticated integrations and verified event reporting before it can display your real activity.</p></details><details><summary>Can I use my own branding?</summary><p>Yes—the workspace design supports a business name and brand colors. Open City Studio to try your own business name and logo. Production white-label domains, customer accounts, logos, and isolated data are configured as part of a separately scoped rollout.</p></details><details><summary>What happens when an agent needs help?</summary><p>We define the permitted actions and escalation owner during setup. The demo shows a failed connection and a request awaiting review. In production, retries and human approval rules must be configured and tested for your connected systems.</p></details><details><summary>Can we add more agents later?</summary><p>Yes. Inbox assistance, content operations, reporting, and other roles can be scoped after the starter workflow is established. Those roles and ongoing management are not included in the $999 starter setup.</p></details></div></section>
+    <section class="closing marketing"><p class="eyebrow">A NEW PERSPECTIVE ON YOUR BUSINESS</p><h2>Make room for<br>the work only you can do.</h2><a class="button button-primary" href="https://autocraftstudios.com/booking">Let’s build your team <span aria-hidden="true">↗</span></a></section>
+  </main>
+  <footer class="marketing"><span>© 2026 Parallax Agents</span><span>Thoughtful agents. Beautifully connected.</span><div><a href="https://autocraftstudios.com/privacy_policy">Privacy</a><a href="https://autocraftstudios.com/terms_conditions">Terms</a></div></footer>
+  <noscript><p class="noscript">JavaScript is required for the interactive city. The $999 package information and consultation links remain available.</p></noscript>
+  <script type="module" src="studio.js"></script>
+</body>
+</html>

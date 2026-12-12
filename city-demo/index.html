@@ -29,7 +29,11 @@
         </header>
         <div class="studio-main">
           <div class="map">
-            <div class="map-tools"><div class="mode-buttons" role="group" aria-label="City display"><button data-mode="real" aria-pressed="true">Realistic</button><button data-mode="wire" aria-pressed="false">Wireframe</button></div><span class="sample-marker"><i></i>Sample playback</span></div>
+            <div class="map-tools">
+              <div class="mode-buttons" role="group" aria-label="City display"><button data-mode="real" aria-pressed="true">Realistic</button><button data-mode="wire" aria-pressed="false">Wireframe</button></div>
+              <button id="connect" aria-pressed="false" aria-controls="links-panel"><svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="17" r="3"/><circle cx="19" cy="7" r="3"/><path d="M8 17h8a2.5 2.5 0 1 0 0-5H8a2.5 2.5 0 1 1 0-5h8"/></svg> Connect</button>
+              <span class="sample-marker"><i></i>Sample<span> playback</span></span>
+            </div>
             <div id="square"></div>
             <div class="zoom-tools"><button id="minus" aria-label="Zoom out">−</button><button id="fit">Fit</button><button id="plus" aria-label="Zoom in">+</button></div>
             <div id="empty" hidden><h3>Your square is ready</h3><p>Add the first business to start its story.</p><button data-add>Add a building</button></div>
@@ -37,6 +41,7 @@
           <aside id="inspector" aria-label="City details">
             <nav aria-label="Explore the city"><button data-pane="story" aria-pressed="true">Story</button><button data-pane="buildings">Buildings</button><button data-pane="log">Activity</button></nav>
             <div id="details"></div>
+            <div id="links-panel" hidden></div>
           </aside>
           <div class="transport">
             <button id="toggle" aria-label="Pause"><span aria-hidden="true">Ⅱ</span></button>
@@ -44,7 +49,9 @@
             <span id="now">0:00</span><div class="scrub"><input id="timeline" type="range" min="0" max="70000" step="100" aria-label="Story timeline"><div id="ticks"></div></div><span id="length">1:10</span>
             <button id="loop" aria-pressed="true" aria-label="Loop story" title="Loop story">↺<span> Loop</span></button>
             <select id="scenario" aria-label="Choose a scenario"><option value="success">Lead to booking</option><option value="failure">Calendar failure</option><option value="review">Human review</option></select>
+            <button id="back-routes" hidden>← Routes</button>
           </div>
+          <div class="route-prompt" hidden><span id="route-hint" role="status"></span><button id="leave-connect">Back to story</button></div>
         </div>
         <div id="notice" role="status"></div><div id="sr-story" class="studio-sr" aria-live="polite"></div>
         <dialog id="studio-dialog" aria-labelledby="dialog-title"></dialog>

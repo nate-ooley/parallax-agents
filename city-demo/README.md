@@ -14,6 +14,14 @@ Choose New city to start empty or copy a city. Adding to a built-in example open
 
 Drafts and images live only in page memory. Reloading or closing the tab clears them. All scenes use sample data. Nothing here reads the private viewer, invokes provider workflows, submits payroll, sends messages or bills usage.
 
+## Connect buildings
+
+Choose **Connect** next to the two view buttons, or select a facade and choose **Connect from here**. Click a starting building and a destination, use Enter or Space on a focused building, or use the From and To lists. The arrow between the lists reverses the route. Switching views keeps the current selection and description.
+
+Choose Pigeon for digital delivery or Courier for a handoff on foot. Gusto requires a courier in both directions. Describe the sample delivery and choose **Add route & preview**. The first route on a built-in city creates a draft copy. Repeated deliveries can share endpoints when the description or method differs.
+
+**Routes** returns to the editor. Under **My routes**, play a single delivery, edit it, or confirm its removal. **Back to story** returns to the original timeline, including any pending decision. Custom routes run in order after the existing successful story and added buildings. Previewing one route uses its own clock and activity history. Duplicating a city copies its routes independently.
+
 ## Development
 
 Run `npm run dev` and `npm test` at the repository root with Node.js 22. The public allowlist in `scripts/build.mjs` is rebuilt on server startup.

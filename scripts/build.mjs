@@ -21,6 +21,7 @@ export const PUBLIC_FILES = Object.freeze([
   'city-demo/studio-geometry.js',
   'city-demo/studio-story.js',
   'city-demo/studio-editor.js',
+  'city-demo/studio-connect.js',
   'city-demo/studio-routes.js',
   'city-demo/demo.js',
   'city-demo/demo-team.js',

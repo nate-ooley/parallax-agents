@@ -1,4 +1,4 @@
-import { maxSites } from './studio-routes.js';
+import { maxSites, isGusto } from './studio-routes.js';
 
 const facades=[['clock','Clock tower'],['hotel','Grand hôtel'],['atelier','Atelier'],['cafe','Café']];
 const html=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -62,7 +62,7 @@ export function initEditor({getCity,cities,openCity,stop,resume,dialog}){
       const name=clean(data,'name');
       ensureUnique(name);
       const base=cities.find(c=>c.id===data.get('base'));
-      const city={id:crypto.randomUUID(),name,draft:true,story:base?.story||'custom',buildings:structuredClone(base?.buildings||[])};
+      const city={id:crypto.randomUUID(),name,draft:true,story:base?.story||'custom',buildings:structuredClone(base?.buildings||[]),routes:structuredClone(base?.routes||[])};
       cities.push(city);
       finish(city);
     });
@@ -90,6 +90,8 @@ export function initEditor({getCity,cities,openCity,stop,resume,dialog}){
       const name=clean(data,'name'), role=clean(data,'role');
       if(!role)throw Error('Describe what the team does here.');
       if(sites.some(b=>b!==edit&&b.name.toLowerCase()===name.toLowerCase()))throw Error('Choose a different building name.');
+      if(edit&&isGusto({name})&&city.routes?.some(r=>r.method==='bird'&&(r.from===edit.id||r.to===edit.id)))
+        throw Error('Change this building’s pigeon routes to courier first. Gusto requires manual delivery.');
       if(!city.draft){
         if(!clean(data,'cityName'))throw Error('Name your copy of the city.');
         ensureUnique(clean(data,'cityName'));
@@ -98,17 +100,18 @@ export function initEditor({getCity,cities,openCity,stop,resume,dialog}){
       if(!dialog.open||!current.isConnected)return;
       const source=clean(data,'source');
       const building={id:edit?.id||crypto.randomUUID(),custom:true,name,role,image,source,
-        style:clean(data,'style'),method:source&&source!=='gusto'?clean(data,'method'):'walk'};
+        style:clean(data,'style'),method:source&&!isGusto({name})&&!isGusto(before.find(b=>b.id===source))?clean(data,'method'):'walk'};
       const draft=city.draft?city:{...structuredClone(city),id:crypto.randomUUID(),draft:true,name:clean(data,'cityName')};
       if(edit)draft.buildings[sites.indexOf(edit)]=building;
       else draft.buildings.push(building);
+      if(isGusto(building))for(const b of draft.buildings)if(b.source===building.id)b.method='walk';
       if(!city.draft)cities.push(draft);
       finish(draft,building.id);
     });
     if(before.length){
       const {source,method}=form.elements;
-      source.onchange=()=>{
-        const manual=source.value==='gusto';
+      source.onchange=form.elements.namedItem('name').oninput=()=>{
+        const manual=isGusto(before.find(b=>b.id===source.value))||isGusto({name:form.elements.namedItem('name').value});
         method.querySelector('[value=bird]').disabled=manual;
         if(manual)method.value='walk';
       };

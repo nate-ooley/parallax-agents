@@ -13,7 +13,24 @@ export const PUBLIC_FILES = Object.freeze([
   'main.js',
   'city-demo/index.html',
   'city-demo/styles.css',
-  'city-demo/app.js',
+  'city-demo/studio.js',
+  'city-demo/studio.css',
+  'city-demo/studio-actors.js',
+  'city-demo/studio-wire.js',
+  'city-demo/studio-scene.js',
+  'city-demo/studio-geometry.js',
+  'city-demo/studio-story.js',
+  'city-demo/studio-editor.js',
+  'city-demo/studio-routes.js',
+  'city-demo/demo.js',
+  'city-demo/demo-team.js',
+  'city-demo/art/facades.png',
+  'city-demo/art/gusto.svg',
+  'city-demo/art/jobber.svg',
+  'city-demo/art/maidluxe-white.webp',
+  'city-demo/art/n8n.svg',
+  'city-demo/art/square.png',
+  'city-demo/art/stories.png',
   'city-demo/engine.js',
   'city-demo/connections.js',
   'city-demo/city.js',
@@ -29,7 +46,7 @@ export async function build() {
     if (!info.isFile()) throw new Error(`Public asset must be a regular file: ${file}`);
   }));
   await rm(DIST_DIR, { recursive: true, force: true });
-  await mkdir(resolve(DIST_DIR, 'city-demo'), { recursive: true });
+  await mkdir(resolve(DIST_DIR, 'city-demo/art'), { recursive: true });
   await mkdir(resolve(DIST_DIR, 'city-live'), { recursive: true });
   await Promise.all(PUBLIC_FILES.map(file => copyFile(
     resolve(PROJECT_ROOT, file), resolve(DIST_DIR, file),

@@ -1,21 +1,24 @@
-# Parallax Agent Quarter
+# Parallax City Studio
 
-An original Paris-inspired sales page and interactive starter-team demonstration, served at `/city-demo/`. The existing homepage links here.
+Open `/city-demo/` for the $999 starter package page with the Harbor Home Services demo. Open `/city-demo/?embed=1` for the full studio with the MaidLuxe example. Add `&view=wire` for the architectural view or `&city=harbor` for the booking demo.
 
-The $999 setup package covers lead response, booking, and follow-up, with usage billed separately. The demo runs synthetic records locally; it does not connect accounts, send messages, create appointments, or bill usage. Existing consultation links lead to AutoCraft Studios booking.
+## Explore
 
-## Event-driven display
+- Switch between Realistic and Wireframe at the same point in a story. Select a facade with a pointer or the Enter or Space key to read its sample history. Story follows the current action. Activity lists the event history and the booking demo’s connection values and usage estimates.
+- Pause and scrub through the timeline. Replay restarts the scenario. Zoom in, then drag to pan. Reduced motion starts paused and keeps captions and status changes available without moving figures.
+- MaidLuxe shows ten fictional employees at Jobber, an n8n schedule, dashboard retrieval, office review and an on-foot delivery to Gusto. The booking story includes a normal inquiry, a retryable calendar failure and a choice to approve or decline an exception.
 
-- Three agent addresses with limestone facades, mansard roofs, balconies, cafe awnings, and windows that animate only during work. Completed runs leave steady warm windows.
-- Four external connections show accepted sample inputs, business rules, calendar evidence, and distinct prepared / provider-accepted / delivered message states. Hover connection panels for full fields; phone layouts have expandable connection cards.
-- Failures retain a finding and smoke during recovery until the outcome is verified. A service-area exception pauses for explicit approval or decline.
-- The successful scenario starts when visible and replays the same records. Pause and Keep city working control playback. Counts reset each cycle; nothing accumulates as fabricated business activity. Reduced-motion users start playback manually.
-- Brand previews last only in the current browser session.
+## Create
 
-## Development and verification
+Choose New city to start empty or copy a city. Adding to a built-in example opens a copy. A square fits eight buildings. Add a name, role and architectural style, with an optional local PNG, JPEG or WebP logo up to 2 MB. Choose an earlier building as the source for a digital or manual handoff. Transfers from Gusto are manual. Use City options to duplicate a city, rename a draft or edit an added building.
 
-No framework or build step. Serve this directory over HTTP alongside the existing static site. `index.html?embed=1` shows only the workspace.
+Drafts and images live only in page memory. Reloading or closing the tab clears them. All scenes use sample data. Nothing here reads the private viewer, invokes provider workflows, submits payroll, sends messages or bills usage.
 
-Run `npm test` here (or `node --test city-demo/*.test.mjs` from the repository root). The tests cover event and usage deduplication, successful outcomes, failure recovery, review decisions, immutable snapshots, connection input values, and evidence-state distinctions.
+## Development
 
-Browser checks at desktop and 390px phone widths cover the city, playback, recovery, review, and connection readouts. This feature branch is a reviewable UI revision; production integrations, tenant accounts, usage rates, billing, and custom-domain verification are separate work.
+Run `npm run dev` and `npm test` at the repository root with Node.js 22. The public allowlist in `scripts/build.mjs` is rebuilt on server startup.
+
+- `studio-story.js` adapts the synthetic booking engine and payroll clock. `studio-routes.js` appends chapters for added companies after a successful sample flow.
+- `studio-scene.js` and `studio-wire.js` draw the two views. `studio-geometry.js` maps paths to entrances and windows. `studio-actors.js` positions figures and limbs from the same timeline.
+- `studio-editor.js` manages draft forms. `studio.js` coordinates the view, playback, inspector and input.
+- `city.js` remains in use by the separate private viewer.

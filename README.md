@@ -39,6 +39,10 @@ restart after editing source files to rebuild them.
 This checks the web server, not customer integrations or AI-provider availability.
 All agent-demo inputs, costs, messages, and appointments remain synthetic.
 
+## City Studio
+
+Open [the studio guide](city-demo/README.md) for sample timelines, architectural views and draft controls. Use `/city-demo/?embed=1` to open the MaidLuxe square directly.
+
 ## Private HighLevel city
 
 `/city-live/` is a separate owner-only view of three existing Autocraft Studios
@@ -89,9 +93,9 @@ components, every section, and how the swarm and constellation work.
 ## Deploy
 
 `npm run build` copies an explicit allowlist of public files into `dist/`: the
-unchanged homepage's HTML/CSS/JavaScript and the six runtime assets in
+unchanged homepage's HTML/CSS/JavaScript and the City Studio runtime and artwork in
 `city-demo/` and the private view's static shell in `city-live/`. Tests, documentation, source configuration, and credentials are
-excluded. `npm test` checks the demo event engine, connection projections, private
+excluded. `npm test` checks city routes, playback, the demo event engine, connection projections, private
 authentication, and the HighLevel reader using synthetic source responses.
 
 Vercel settings are committed in `vercel.json`: framework preset **Other**

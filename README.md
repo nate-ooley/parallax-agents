@@ -62,6 +62,16 @@ The local SQLite database saves edits, who made them and each login’s last cit
 
 This pilot is for local evaluation with the four supplied accounts. The database and logins stay in the Git-ignored `.local-pilot/` directory. The public site build excludes the pilot and its data.
 
+### Protected City Studio preview
+
+The Vercel preview on `codex/city-studio-preview` adds `/city-demo/studio.html` when both branch secrets are configured. Complete Vercel authentication first. Use the four fictional emails listed above with their separate preview passwords. The local launcher passwords only work on the Mac.
+
+The Node function at `/api/pilot` validates credentials and enforces folder access. The server recreates a temporary SQLite database from sample data and the browser's encrypted snapshot on each request. Only the server has the key. Edit a city, sign out, and sign in as the other role in the same browser on the same URL to see the changes. Other browsers and deployment URLs have independent copies. Clearing site data discards the edits.
+
+Use synthetic data only. The preview has a 2 MiB encrypted snapshot limit, an eight-hour session cookie, and no shared hosted database. Browser copies can be rolled back, including session state, so this is unsuitable for production accounts or sensitive records. The preview has no access to the private viewer's integration settings.
+
+Keep `PARALLAX_PREVIEW_USERS` (JSON mapping each sample account ID to its base64url scrypt salt and verifier) and `PARALLAX_PREVIEW_KEY` (32 random bytes encoded as base64url) in the preview branch's server secrets. Never add credentials or the local database to Git. The API returns 404 outside this configured preview.
+
 ## Private HighLevel city
 
 `/city-live/` is a separate owner-only view of three existing Autocraft Studios

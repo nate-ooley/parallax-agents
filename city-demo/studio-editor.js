@@ -24,7 +24,7 @@ async function readImage(file){
 }
 
 export function initEditor({getCity,cities,openCity,stop,resume,dialog,persistent=false}){
-  const instructions=persistent?'Changes save to this customer folder on this Mac. Use sample data only.':'Drafts stay in this tab until you reload or close it. Use sample information only.';
+  const instructions=persistent?'Changes save to this customer folder. Use sample data only.':'Drafts stay in this tab until you reload or close it. Use sample information only.';
   let resumeOnClose=false;
   dialog.addEventListener('close',()=>{if(resumeOnClose)resume();resumeOnClose=false});
   function finish(city,focusId){

@@ -13,12 +13,52 @@ const records=new Map();
 const queue=[];
 let writing=false;
 const busy=()=>writing||queue.length>0;
+const preview=document.body.dataset.pilot==='preview';
+const snapshotKey='parallax.city-studio.preview';
+let pending=Promise.resolve();
+
+function savedPreview(){
+  let snapshot;
+  try{snapshot=localStorage.getItem(snapshotKey)}
+  catch{throw Error('Allow site storage in this browser, then reload the preview.')}
+  if(snapshot==='' || (snapshot===null && session))throw Error('The saved preview is missing. Reload before editing.');
+  return snapshot;
+}
+function savePreview(previous,snapshot){
+  if(typeof snapshot!=='string'||!snapshot)throw Error('The preview did not return a valid save. Reload to try again.');
+  if(savedPreview()!==previous)throw Error('Another tab saved changes. Reload the preview and try again.');
+  try{localStorage.setItem(snapshotKey,snapshot)}
+  catch{throw Error('This browser could not save the preview. Allow site storage or free up space and retry.')}
+}
+
+// Each operation reads the latest encrypted snapshot and commits its replacement
+// before another tab can use it. Older browsers still serialize this tab's work.
+function coordinate(work){
+  if(navigator.locks?.request)return navigator.locks.request(snapshotKey,work);
+  const result=pending.then(work);
+  pending=result.catch(()=>{});
+  return result;
+}
 
 async function request(path,method='GET',body){
   const headers={'Accept':'application/json'};
   if(session)headers['X-Pilot-Session']=session.sessionId;
+  if(!preview)return send('/api/'+path,method,headers,body);
+  headers['X-Pilot-Method']=method;
+  return coordinate(async()=>{
+    const snapshot=savedPreview();
+    const data=await send('/api/pilot?path='+encodeURIComponent(path),'POST',headers,{snapshot,body:body??null});
+    if(Object.hasOwn(data,'snapshot')){
+      savePreview(snapshot,data.snapshot);
+      delete data.snapshot;
+    }
+    return data;
+  });
+}
+async function send(endpoint,method,headers,body){
   if(body)headers['Content-Type']='application/json';
-  const response=await fetch('/api/'+path,{method,headers,body:body&&JSON.stringify(body),cache:'no-store'});
+  const response=await fetch(endpoint,{method,headers,body:body&&JSON.stringify(body),cache:'no-store',credentials:'same-origin',redirect:'error'});
+  if(!response.headers.get('content-type')?.includes('application/json'))throw Error('Reload City Studio to reconnect.');
   const data=await response.json();
   if(!response.ok){
     if(session&&(response.status===401||response.status===403))expire();
@@ -33,7 +73,7 @@ function expire(){
   studio?.stop();
   map?.destroy();
   document.body.hidden=true;
-  location.replace('/');
+  location.replace(location.pathname);
 }
 channel?.addEventListener('message',expire);
 window.addEventListener('pageshow',e=>{if(e.persisted)expire()});
@@ -65,7 +105,7 @@ $('#signin').onsubmit=async event=>{
     await start();
   }catch(e){
     if(session)problem(e.message);
-    else showLogin(e.status?e.message:'The local pilot is offline. Start the server and try again.');
+    else showLogin(e.status||preview?e.message:'The local pilot is offline. Start the server and try again.');
   }finally{button.disabled=false}
 };
 $('#signout').onclick=async()=>{
@@ -179,7 +219,7 @@ async function openFolder(id,cityId){
   current={folder:id,cityId:initialId};
   $('#company').textContent=folder.name;
   $('#return').hidden=!isAdmin();
-  $('#return').onclick=()=>location.assign('/');
+  $('#return').onclick=()=>location.assign(location.pathname);
   $('#workspace').hidden=false;
   $('#history').onclick=()=>{
     const record=records.get(current.cityId);

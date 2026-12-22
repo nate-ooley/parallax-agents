@@ -54,7 +54,7 @@ const preferences = `
   ) STRICT;
   PRAGMA user_version = 2;`;
 
-export function openStore(filename, seed) {
+export function openStore(filename, seed, previewState) {
   const db = new DatabaseSync(filename);
   function transaction(work) {
     db.exec('BEGIN IMMEDIATE');
@@ -101,10 +101,24 @@ export function openStore(filename, seed) {
       }
       for (const account of seed.users) {
         const { id, name, email, role, customerId, password } = account;
-        if (typeof password !== 'string' || !password || !normalize(email)) throw new Error('Missing pilot credentials.');
-        const salt = randomBytes(16);
+        // Hosted preview seeds only include verifiers. The local launcher can
+        // also initialize the database from newly generated test passwords.
+        const salt = account.salt ?? randomBytes(16);
+        const hash = account.passwordHash ?? (typeof password === 'string' && password && scryptSync(password, salt, 32));
+        if (!Buffer.isBuffer(salt) || salt.length !== 16 || !Buffer.isBuffer(hash) || hash.length !== 32 || !normalize(email))
+          throw new Error('Missing pilot credentials.');
         db.prepare('INSERT INTO users (id,name,email,salt,passwordHash,role,customerId) VALUES (?,?,?,?,?,?,?)')
-          .run(id, name, normalize(email), salt, scryptSync(password, salt, 32), role, customerId ?? null);
+          .run(id, name, normalize(email), salt, hash, role, customerId ?? null);
+      }
+      // Only a newly created in-memory preview accepts authenticated saved state.
+      // User roles and password verifiers always come from the current server seed.
+      if (previewState) {
+        if (filename !== ':memory:') throw Error('Preview state requires an in-memory store');
+        db.exec('DELETE FROM changes; DELETE FROM cities');
+        for (const [table, width] of [['cities', 6], ['changes', 6], ['preferences', 4], ['sessions', 3]]) {
+          const insert = db.prepare(`INSERT INTO ${table} VALUES (${Array(width).fill('?').join(',')})`);
+          for (const row of previewState[table]) insert.run(...row);
+        }
       }
     });
   } catch (error) {
@@ -201,5 +215,11 @@ export function openStore(filename, seed) {
       return { customerId, cityId, view };
     });
   }
-  return { close: () => db.close(), login, user, logout, list, read, save, preference, setPreference };
+  function snapshot() {
+    if (filename !== ':memory:') throw Error('Only a preview can export state');
+    return Object.fromEntries(['cities','changes','preferences','sessions'].map(table => [
+      table, db.prepare('SELECT * FROM ' + table + ' ORDER BY rowid').all().map(row => Object.values(row)),
+    ]));
+  }
+  return { close: () => db.close(), login, user, logout, list, read, save, preference, setPreference, snapshot };
 }

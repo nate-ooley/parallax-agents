@@ -5,9 +5,11 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#491624">
   <title>Parallax · Neighborhoods</title>
-  <link rel="stylesheet" href="/studio.css">
-  <link rel="stylesheet" href="/map.css">
-  <link rel="stylesheet" href="/portal.css">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="same-origin">
+  <link rel="stylesheet" href="./studio.css">
+  <link rel="stylesheet" href="./map.css">
+  <link rel="stylesheet" href="./portal.css">
 </head>
 <body data-pilot>
   <div id="waiting" role="status">Opening Parallax…</div>
@@ -18,7 +20,7 @@
         <h1>Your neighborhood<br>in motion.</h1></div>
     </div>
     <div class="keydesk">
-      <form id="signin">
+      <form id="signin" method="post">
         <div class="signature">P</div>
         <small class="eyebrow">LOCAL PILOT</small>
         <h2>Welcome back</h2>
@@ -27,7 +29,7 @@
         <label>Password<input type="password" name="password" autocomplete="current-password" required maxlength="1024"></label>
         <p id="login-error" role="alert"></p>
         <button type="submit" class="cta">Sign in <span aria-hidden="true">→</span></button>
-        <p class="footnote">Use the test accounts supplied with this local pilot. All app activity is simulated.</p>
+        <p class="footnote">Use your assigned test account. All app activity is simulated.<!-- PREVIEW STORAGE --></p>
       </form>
     </div>
   </main>
@@ -58,9 +60,9 @@
   <dialog id="history-list" aria-labelledby="history-title">
     <form method="dialog"><button aria-label="Close history">×</button></form>
     <p class="eyebrow">Neighborhood history</p><h2 id="history-title"></h2>
-    <p class="history-note">Saved changes on this Mac. The Activity tab shows the simulated workflow.</p>
+    <p class="history-note">Saved changes in this customer folder. The Activity tab shows the simulated workflow.<!-- PREVIEW STORAGE --></p>
     <ol></ol>
   </dialog>
-  <script type="module" src="/portal.js"></script>
+  <script type="module" src="./portal.js"></script>
 </body>
 </html>

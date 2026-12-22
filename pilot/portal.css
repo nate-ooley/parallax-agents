@@ -16,7 +16,7 @@ h1,h2,h3,.identity{font-family:Georgia,serif;font-weight:normal;letter-spacing:-
 .cta:hover:not(:disabled){background:#6f2234}
 #waiting{height:100svh;display:grid;place-items:center;font:24px Georgia,serif}
 #login{min-height:100svh;display:grid;grid-template-columns:1.3fr 1fr}
-.postcard{background:linear-gradient(180deg,#2e18176b,transparent 32%,#28161608 50%,#23121aeb),url(/art/square.png) center/cover;display:flex;flex-direction:column;justify-content:space-between;padding:clamp(28px,5vw,76px);color:#fff6e0}
+.postcard{background:linear-gradient(180deg,#2e18176b,transparent 32%,#28161608 50%,#23121aeb),url(./art/square.png) center/cover;display:flex;flex-direction:column;justify-content:space-between;padding:clamp(28px,5vw,76px);color:#fff6e0}
 .postcard h1{font-size:clamp(48px,5.75vw,110px);margin-top:12px;line-height:.99}
 .keydesk{display:grid;place-items:center;padding:40px 10%;background:radial-gradient(ellipse at bottom left,#f6e4d1,transparent 55%)}
 #signin{width:min(100%,375px)}

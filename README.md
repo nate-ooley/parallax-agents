@@ -43,6 +43,25 @@ All agent-demo inputs, costs, messages, and appointments remain synthetic.
 
 Open [the studio guide](city-demo/README.md) for sample timelines, architectural views and draft controls. Use `/city-demo/?embed=1` to open the MaidLuxe square directly.
 
+### Local customer and admin pilot
+
+On a Mac, double-click **Launch City Studio.command** in Finder. Alternatively, run `npm run pilot` with Node 22.23 and open http://127.0.0.1:4188/. Leave Terminal open while using the pilot. Control+C stops it.
+
+The first run creates four fictional accounts with unique random passwords. Open `.local-pilot/accounts.json` locally to find them. Keep this file private. Sign out before switching roles or use a separate browser profile.
+
+| Sign-in | Starting view |
+| --- | --- |
+| `admin@parallax.test` | All customer folders and the 3D map |
+| `lumiere@parallax.test` | Lumière Renovations · Saint-Martin |
+| `atelier@parallax.test` | Petit Atelier · Le Marais |
+| `belle@parallax.test` | Belle Maison · Montmartre |
+
+Select a folder or district and choose **Open neighborhood**. Drag to rotate the map or focus it and use the arrow keys, +, − and Home. Each customer can create cities and edit buildings and connections in their own folder. Admins can edit all folders. Choose **Refresh map** to see changes from another session.
+
+The local SQLite database saves edits, who made them and each login’s last city and view. **Saved changes** shows edit history. **Activity** replays sample events. If someone saves a newer version first, reload it before reapplying your edit. Nothing connects to real services or payroll.
+
+This pilot is for local evaluation with the four supplied accounts. The database and logins stay in the Git-ignored `.local-pilot/` directory. The public site build excludes the pilot and its data.
+
 ## Private HighLevel city
 
 `/city-live/` is a separate owner-only view of three existing Autocraft Studios

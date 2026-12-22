@@ -1,0 +1,34 @@
+.paris-map {
+  position:absolute; inset:0; isolation:isolate; overflow:hidden; color:#fff7de;
+  background:radial-gradient(ellipse at 44% 27%, #386765 0%, #264d50 39%, #163844 70%, #132b39 100%);
+  font:14px/1.2 system-ui,sans-serif;
+}
+.paris-map canvas {display:block; width:100%; height:100%; cursor:grab; touch-action:pan-y pinch-zoom}
+.paris-map canvas:active {cursor:grabbing}
+.paris-map canvas:focus-visible {outline:2px solid #f7d48d; outline-offset:-4px}
+.paris-map button {cursor:pointer; color:inherit; border:0; font:inherit; padding:0; background:none}
+.paris-map button:focus-visible {outline:3px solid #ffcd79; outline-offset:3px}
+.paris-map .pm-label {
+  display:block; position:absolute; transform:translate(-50%,-50%); max-width:min(209px,35%);
+  font:normal 16px/1.1 Georgia,serif; background:#fff5de; color:#411b1f; border:1px solid #e6c992;
+  box-shadow:0 4px 8px #03121d55,0 1px 1px #06181d66;
+  padding:6px 14px; border-radius:18px; white-space:nowrap; text-overflow:ellipsis; overflow:hidden;
+}
+.paris-map .pm-label[aria-pressed=true] {background:#591928; color:#fff0d1; border-color:#f7d28d; z-index:1}
+.paris-map .pm-label:hover {box-shadow:0 0 0 2px #f7d28d}
+.paris-map .pm-tools {
+  display:flex; align-items:center; gap:1px; position:absolute; z-index:2;
+  bottom:10px; left:50%; transform:translateX(-50%); padding:3px;
+  box-shadow:0 5px 16px #04182133; background:#102937ee; border:1px solid #e1bf864f; border-radius:12px;
+}
+.paris-map .pm-tools button {
+  display:grid; place-items:center; width:40px; height:35px; border-radius:8px; color:#ffedcd;
+  font:500 13px/1 system-ui,sans-serif;
+}
+.paris-map .pm-tools button:hover:not(:disabled) {background:#fcebc521}
+.paris-map .pm-tools button:disabled {opacity:.4; cursor:default}
+.paris-map .pm-tools button:nth-child(3) {width:48px}
+.paris-map .pm-tools button:nth-child(3)::before {content:''; position:absolute; margin-left:-49px; height:18px; border-left:1px solid #dec8b755}
+.paris-map .pm-tools svg {width:20px; height:20px}
+.paris-map .pm-empty {position:absolute; top:40%; width:100%; text-align:center; color:#fff1d6}
+.paris-map.pm-compact .pm-label {padding:5px 8px; font-size:13px; max-width:32%}

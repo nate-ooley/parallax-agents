@@ -8,6 +8,7 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "dev": "node scripts/dev.mjs",
+    "pilot": "node pilot/server.mjs",
     "test": "node --test city-demo/engine.test.mjs city-demo/connections.test.mjs lib/*.test.mjs tests/*.test.mjs"
   }
 }

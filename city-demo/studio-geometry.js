@@ -9,9 +9,14 @@ export function arrange(buildings,wire=false) {
   };
   // Keep the payroll entrance on the right so the queue stays on its plaza.
   const order=buildings.slice().sort((a,b)=>Number(a.id==='gusto')-Number(b.id==='gusto'));
+  const hasTower=order.some(b=>b.style==='tower');
   return Object.fromEntries(order.map((b,i)=>{
-    const [x,y,k]=placements[n]?.[i]||[58+(i+.5)*1084/n,555+60*Math.abs((i+.5)*2/n-1),1084/n/300];
-    return [b.id,{...b,x,y,k,door:[x,y],ledge:[x,y-(wire?144:({clock:170,hotel:162,cafe:178,atelier:166}[b.style]||170))*k]}];
+    const [x,y,scale]=placements[n]?.[i]||[58+(i+.5)*1084/n,555+60*Math.abs((i+.5)*2/n-1),1084/n/300];
+    // Allow for the taller roof and keep the selected marker in the cropped desktop view.
+    const tower=b.style==='tower';
+    const k=tower?Math.min(scale,(y-114)/575):hasTower?Math.min(.89,scale):scale;
+    const floor=tower?172:wire?144:({clock:170,hotel:162,cafe:178,atelier:166}[b.style]||170);
+    return [b.id,{...b,x,y,k,door:[x,y],ledge:[x,y-floor*k]}];
   }));
 }
 const dist=(a,b)=>Math.hypot(b[0]-a[0],b[1]-a[1]);

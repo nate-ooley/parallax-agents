@@ -2,6 +2,9 @@ import { wireScenery, wireBuilding } from './studio-wire.js';
 import { createCast } from './studio-actors.js';
 import { createFountain } from './studio-fountain.js';
 import { createStreet } from './studio-street.js';
+import { lighting, plaza, foreground, atmosphere } from './studio-layers.js';
+import { appById, logoURL } from './studio-apps.js';
+import { tower } from './studio-tower.js';
 import { along, arrange, actorsAt, routePoints } from './studio-geometry.js';
 
 const escape = text=>String(text??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -10,31 +13,42 @@ const faces={
   cafe: {box:'725 0 442 624',rows:[148,235],cols:[68,149,231],sign:320},
   hotel: {box:'98 628 442 625',rows:[160,251],cols:[78,156,234],sign:324},
   atelier:{box:'718 628 454 625',rows:[157,247],cols:[73,147,228],sign:323},
+  tower:{rows:[0,60,120,180,240],cols:[70,150,230],sign:320},
 };
-const logos={jobber:'jobber.svg',n8n:'n8n.svg',maidluxe:'maidluxe-white.webp',gusto:'gusto.svg'};
-const signHeight=(b,wire)=>wire?329:(faces[b.style]||faces.hotel).sign;
+const signHeight=(b,wire)=>wire&&b.style!=='tower'?329:(faces[b.style]||faces.hotel).sign;
+const placement=b=>`translate(${b.x} ${b.y}) scale(${b.k}) translate(-150 -430)`;
+function facade(b) {
+  if(b.style==='tower')return '<g transform="'+placement(b)+'">'+tower()+'</g>';
+  const face=faces[b.style]||faces.hotel;
+  return `<g transform="${placement(b)}">
+    <svg width="300" height="434" viewBox="${face.box}" preserveAspectRatio="none" overflow="hidden"><image href="./art/facades.png" width="1254" height="1254"/></svg>
+  </g>`;
+}
 function building(b,wire,signScale) {
   const face=faces[b.style]||faces.hotel;
-  const logo=Object.hasOwn(logos,b.logo)?'./art/'+logos[b.logo]:b.image;
-  const color=wire?'#101e33':b.logo==='gusto'?'#fff2e2':b.logo==='jobber'?'#17493d':'#521828';
+  const brand=appById(b.logo);
+  const logo=brand?logoURL(brand):b.image;
+  const color=brand?.color||(wire?'#101e33':'#521828');
+  const modern=b.style==='tower', blueprint=wire&&!modern;
   const signY=signHeight(b,wire);
-  const windows=(wire?[196,269]:face.rows).flatMap(y=>(wire?[74,150,226]:face.cols).map(x=>
+  const windows=(blueprint?[196,269]:face.rows).flatMap(y=>(blueprint?[74,150,226]:face.cols).map(x=>
       '<g transform="translate('+x+' '+y+')"><ellipse rx="54" ry="62" fill="url(#room-aura)"/><rect x="-13" y="-18" width="26" height="32" rx="1" fill="url(#light-pane)" opacity=".9"/><path d="M0-18V14M-13-6H13" stroke="#614127" stroke-width="1.3" opacity=".75"/></g>')).join('');
   const sign=logo?'<image href="'+escape(logo)+'" x="-59" y="-15" width="118" height="30" preserveAspectRatio="xMidYMid meet"/>':
     '<text text-anchor="middle" y="6" font-family="Georgia,serif" font-size="'+Math.min(23,224/Math.max(b.name.length,1))+'" fill="#fff4d6">'+escape(b.name)+'</text>';
-  return `<g data-site="${escape(b.id)}" transform="translate(${b.x} ${b.y}) scale(${b.k}) translate(-150 -430)">
+  return `<g data-site="${escape(b.id)}" transform="${placement(b)}">
     <title>${escape(b.name)} · ${escape(b.role)}</title>
-    ${wire?wireBuilding(b):`<path d="M4 429L302 429 386 466 103 448Z" fill="#40211c" opacity=".26" filter="url(#soft-shadow)"/><ellipse cx="150" cy="432" rx="157" ry="12" fill="#281619" opacity=".48" filter="url(#soft-shadow)"/>
-      <svg width="300" height="434" viewBox="${face.box}" preserveAspectRatio="none" overflow="hidden"><image href="./art/facades.png" width="1254" height="1254"/></svg>`}
+    ${wire?(modern?tower(true):wireBuilding(b)):''}
     <g class="lit-rooms" opacity="0" pointer-events="none">${windows}</g>
     <g class="inside-door" opacity="0" pointer-events="none"><path d="M131 425V367Q150 346 169 367V425Z" fill="#241a19"/><path d="M134 425V369Q150 349 166 369V425Z" fill="url(#interior)"/><path d="M134 424H166L180 442H116Z" fill="#ffd393" opacity=".46"/></g>
-    <g transform="translate(150 ${signY}) scale(${signScale/b.k})" class="facade-sign"><rect x="-73" y="-19" width="146" height="38" rx="2" fill="${color}" stroke="#634524" stroke-width="3"/><rect x="-71" y="-17" width="142" height="34" rx="1" stroke="#f2d295" fill="none" stroke-width="1.3"/>${sign}</g>
-    <rect tabindex="0" role="button" aria-label="${escape(b.name)}. View building details" class="hit" x="8" y="24" width="284" height="409" rx="5" fill="transparent"/>
-    <g class="site-state" transform="translate(150 -4)" pointer-events="none"><path d="M-9 0L0 11 9 0" fill="#ffe0a1"/><circle r="7" cy="-6" fill="#faca71" stroke="#fff5d5" stroke-width="2"/></g>
+    <g transform="translate(150 ${signY}) scale(${signScale/b.k})" class="facade-sign">
+      ${wire?'':'<rect x="-71" y="-15" width="148" height="39" rx="3" fill="#200e10" opacity=".58"/>'}
+      <rect x="-73" y="-19" width="146" height="38" rx="2" fill="${color}" stroke="#634524" stroke-width="3"/>
+      <rect x="-71" y="-17" width="142" height="34" rx="1" stroke="#f2d295" fill="${wire?'none':'url(#enamel)'}" stroke-width="1.3"/>${sign}</g>
+    <rect tabindex="0" role="button" aria-label="${escape(b.name)}. View building details" class="hit" x="8" y="${modern?-145:24}" width="284" height="${modern?578:409}" rx="5" fill="transparent"/>
+    <g class="site-state" transform="translate(150 ${modern?-152:-4})" pointer-events="none"><path d="M-9 0L0 11 9 0" fill="#ffe0a1"/><circle r="7" cy="-6" fill="#faca71" stroke="#fff5d5" stroke-width="2"/></g>
   </g>`;
 }
 const defs=`<defs>
-<filter id="soft-shadow" x="-50%" y="-100%" width="200%" height="300%"><feGaussianBlur stdDeviation="5"/></filter>
 <radialGradient id="room-aura"><stop stop-color="#ffea95" stop-opacity=".94"/><stop offset=".4" stop-color="#ffac32" stop-opacity=".52"/><stop offset="1" stop-color="#ffac32" stop-opacity="0"/></radialGradient>
 <linearGradient id="light-pane" x2="0" y2="1"><stop stop-color="#fffdd8"/><stop offset="1" stop-color="#ffb33a"/></linearGradient>
 <linearGradient id="interior" x2="0" y2="1"><stop stop-color="#4b2718"/><stop offset=".5" stop-color="#714022"/><stop offset="1" stop-color="#ffca6e"/></linearGradient>
@@ -45,7 +59,7 @@ const defs=`<defs>
 function endpoint(place,origin,accent,ink){
   if(!place)return '';
   const {x,y,k}=place;
-  const top=y-405*k, width=139*k, mark=Math.max(222,y-473*k);
+  const top=y-(place.style==='tower'?575:405)*k, width=139*k, mark=Math.max(222,top-68*k);
   const corners=[-1,1].map(side=>
     `<path transform="scale(${side} 1)" d="M${width-28} ${top}h28v39 M${width} ${y-36}v39h-28"/>`).join('');
   const fill=origin?ink:accent, text=origin?accent:ink;
@@ -139,7 +153,9 @@ function drawActivity(svg,places,signScale) {
 
 export function buildScene(container,city,wire,onSelect) {
   const places=arrange(city.buildings,wire);
-  const backdrop=wire?wireScenery():'<image href="./art/square.png" width="1200" height="890" preserveAspectRatio="none"/>';
+  const ordered=Object.values(places).sort((a,b)=>a.y-b.y);
+  const backdrop=wire?wireScenery():lighting+plaza(ordered)+
+    '<g aria-hidden="true" pointer-events="none">'+ordered.map(facade).join('')+'</g>'+atmosphere;
   const signScale=Math.min(1,...Object.values(places).map(p=>p.k*1.1));
   const signs=Object.values(places).map(site=>({
     x:site.x, y:site.y+(signHeight(site,wire)-430)*site.k,
@@ -147,10 +163,10 @@ export function buildScene(container,city,wire,onSelect) {
   }));
   // The same cutouts protect the shop signs during selection and playback.
   const holes=signs.map(({x,y,w,h})=>`M${x-w} ${y-h}h${2*w}v${2*h}h-${2*w}Z`).join('');
-  const structures=Object.values(places).sort((a,b)=>a.y-b.y).map(b=>building(b,wire,signScale)).join('');
+  const structures=ordered.map(b=>building(b,wire,signScale)).join('');
   container.innerHTML=`<svg viewBox="0 0 1200 890" preserveAspectRatio="xMidYMid slice" role="group" aria-label="${escape(city.name)}. Select a building to inspect its sample history.">${defs}${backdrop}
-    ${wire?'':'<g id="fountain-flow" pointer-events="none" aria-hidden="true"></g>'}
     ${structures}
+    ${wire?'':foreground(ordered.length)}
     ${wire?'':'<g id="street-life" pointer-events="none" aria-hidden="true"></g>'}
     <clipPath id="preview-lane"><path clip-rule="evenodd" d="M0 0H1200V890H0Z${holes}"/></clipPath>
     <g pointer-events="none" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round" clip-path="url(#preview-lane)">

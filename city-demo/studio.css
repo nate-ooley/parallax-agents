@@ -212,3 +212,28 @@ body.embed #studio{border-radius:0;min-height:100svh}
   #studio .sample-marker{padding:6px}
   #studio .sample-marker i{margin-right:4px}
 }
+
+/* Keep the app picker usable in both the blueprint and the daylight palettes. */
+#studio-dialog:has(.app-grid){width:min(760px,95vw)}
+#studio-dialog:has(.app-grid) form{grid-template-columns:minmax(0,1fr) auto;align-items:center}
+#studio-dialog:has(.app-grid) :is(.dialog-bar,.app-grid,.fine:last-of-type,.app-grid + .fine){grid-column:1/-1}
+#studio #studio-dialog [data-catalog]{text-align:left;justify-self:start;font-size:13px;color:var(--wine);padding:0}
+#studio-dialog .app-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+#studio-dialog .app-grid button{display:grid;min-width:0;text-align:left;padding:9px;gap:4px;border:1px solid var(--rule);border-radius:9px}
+#studio-dialog .app-grid button:hover{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 11%,transparent)}
+#studio-dialog .app-logo{height:46px;padding:8px;border-radius:4px;display:grid;place-items:center;margin-bottom:4px;box-shadow:inset 0 0 0 1px #3a1c2118}
+#studio-dialog .app-logo img{width:100%;height:30px;object-fit:contain}
+#studio-dialog .app-grid strong{font-size:13px}
+#studio-dialog .app-grid small{color:var(--quiet);font-size:12px}
+#studio-dialog:has([name=style]){width:min(560px,94vw)}
+#studio-dialog:has([name=style]) form{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+#studio-dialog:has([name=style]) form>*{grid-column:1/-1}
+#studio-dialog:has([name=style]) label:has([name=style]),#studio-dialog:has([name=style]) .check:has([name=branded]){grid-column:auto;align-self:center}
+#studio-dialog:has([name=style]) :is(select,input){text-overflow:ellipsis}
+@media(max-width:650px){
+  #studio-dialog .app-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+  #studio-dialog:has(.app-grid) form,#studio-dialog:has([name=style]) form{grid-template-columns:minmax(0,1fr)}
+  #studio-dialog:has(.app-grid) .secondary{margin:0}
+  #studio-dialog .app-grid button{padding:7px}
+  #studio-dialog .app-logo{height:40px;padding:5px}
+}

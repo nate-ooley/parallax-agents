@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#491624">
+  <title>Parallax · Neighborhoods</title>
+  <link rel="stylesheet" href="/studio.css">
+  <link rel="stylesheet" href="/map.css">
+  <link rel="stylesheet" href="/portal.css">
+</head>
+<body data-pilot>
+  <div id="waiting" role="status">Opening Parallax…</div>
+  <main id="login" hidden>
+    <div class="postcard">
+      <span class="identity">Parallax</span>
+      <div><small class="eyebrow">City Studio &nbsp; / &nbsp; Paris</small>
+        <h1>Your neighborhood<br>in motion.</h1></div>
+    </div>
+    <div class="keydesk">
+      <form id="signin">
+        <div class="signature">P</div>
+        <small class="eyebrow">LOCAL PILOT</small>
+        <h2>Welcome back</h2>
+        <p>Sign in to your Parallax workspace.</p>
+        <label>Email address<input type="email" name="email" autocomplete="username" required maxlength="254"></label>
+        <label>Password<input type="password" name="password" autocomplete="current-password" required maxlength="1024"></label>
+        <p id="login-error" role="alert"></p>
+        <button type="submit" class="cta">Sign in <span aria-hidden="true">→</span></button>
+        <p class="footnote">Use the test accounts supplied with this local pilot. All app activity is simulated.</p>
+      </form>
+    </div>
+  </main>
+  <header class="top" hidden>
+    <div class="stamp"><span class="identity">Parallax</span><span id="role" class="eyebrow"></span></div>
+    <div class="account"><span class="pilot-badge">Local · Sample data</span><span id="who"></span><button id="signout">Sign out</button></div>
+  </header>
+  <div id="problem" hidden role="alert"><span></span><button id="retry" hidden>Retry save</button><button id="refresh">Reload saved version</button></div>
+  <main id="overview" hidden>
+    <aside aria-label="Customer folders" id="shelf">
+      <div class="shelf-title"><p class="eyebrow">Customer folders</p><h1>Neighborhoods</h1></div>
+      <nav id="folders" aria-label="Choose a neighborhood"></nav>
+      <div class="shelf-end"><span id="totals"></span><button id="update">Refresh map</button></div>
+    </aside>
+    <section id="atlas" aria-labelledby="atlas-heading">
+      <div class="map-title"><div><p class="eyebrow">3D Overview &nbsp; / &nbsp; Paris</p><h2 id="atlas-heading">Across the city</h2></div><p>Drag to orbit · Select a neighborhood</p></div>
+      <div id="model"></div>
+      <div id="selection"><div aria-live="polite"><h3 id="selected-city"></h3><p id="counts"></p></div>
+        <button id="enter" class="cta">Open neighborhood <span aria-hidden="true">↗</span></button>
+      </div>
+    </section>
+  </main>
+  <main id="workspace" hidden>
+    <div class="crumbs"><button id="return">← All neighborhoods</button><strong id="company"></strong>
+      <span id="saving" role="status"></span><button id="history">Saved changes</button></div>
+    <!-- STUDIO -->
+  </main>
+  <dialog id="history-list" aria-labelledby="history-title">
+    <form method="dialog"><button aria-label="Close history">×</button></form>
+    <p class="eyebrow">Neighborhood history</p><h2 id="history-title"></h2>
+    <p class="history-note">Saved changes on this Mac. The Activity tab shows the simulated workflow.</p>
+    <ol></ol>
+  </dialog>
+  <script type="module" src="/portal.js"></script>
+</body>
+</html>

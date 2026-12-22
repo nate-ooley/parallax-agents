@@ -5,7 +5,7 @@ export const maxSites=8;
 const clamp=n=>Math.min(1,Math.max(0,n));
 const clean=value=>typeof value==='string'?value.trim().replace(/\s+/gu,' '):'';
 const normalized=value=>clean(value).normalize('NFKC').toLowerCase();
-export const isGusto=site=>site?.id==='gusto'||normalized(site?.name)==='gusto';
+export const isGusto=site=>site?.id==='gusto'||site?.app==='gusto'||site?.logo==='gusto'||normalized(site?.name)==='gusto';
 
 export function validateRoute(city,route) {
   const from=city.buildings.find(site=>site.id===route?.from);

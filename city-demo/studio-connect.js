@@ -11,7 +11,7 @@ const icon=key=>'<svg width="18" height="18" viewBox="0 0 24 24" stroke="current
 
 // The controls remain mounted while the map swaps styles. A route is committed
 // only on form submission, never by selecting or hovering a building.
-export function initConnections({panel,hint,getCity,redraw,save,remove,preview,addSite}){
+export function initConnections({panel,hint,getCity,redraw,save,remove,preview,addSite,persistent=false}){
   let form, route, manual=false, pick='from',preferred='bird',confirmId='';
   const building=id=>getCity().buildings.find(b=>b.id===id);
   const name=id=>building(id)?.name||'';
@@ -95,7 +95,7 @@ export function initConnections({panel,hint,getCity,redraw,save,remove,preview,a
         <label>What’s being delivered?<input type="text" maxlength="96" required name="description" placeholder="e.g. Weekly visit summary" value="${html(route.label)}"></label>
         <p role="alert"></p>
         <button type="submit" class="primary">${edit?'Update':'Add'} route &amp; preview</button>
-        <p class="fine draft-info">${city.draft?'Drafts clear on reload.':'Creates a copy that clears on reload.'} Sample data only.</p>
+        <p class="fine draft-info">${persistent?'Routes save to this customer folder.':city.draft?'Drafts clear on reload.':'Creates a copy that clears on reload.'} Sample data only.</p>
       </form><section class="my-routes" aria-label="My routes"></section>`;
     form=panel.querySelector('form');
     for(const key of ['from','to']){

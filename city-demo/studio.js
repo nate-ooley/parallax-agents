@@ -1,4 +1,5 @@
 import { templates } from './studio-story.js';
+import { appDistrict } from './studio-apps.js';
 import { initConnections } from './studio-connect.js';
 import { makeStory, makeRoutePreview } from './studio-routes.js';
 import { initEditor } from './studio-editor.js';
@@ -8,15 +9,18 @@ const $=selector=>document.querySelector(selector);
 const all=selector=>[...document.querySelectorAll(selector)];
 const escape=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const format=ms=>Math.floor(ms/60000)+':'+String(Math.floor(ms/1000)%60).padStart(2,'0');
+// The public demo starts with sample templates. A local authenticated page
+// instead supplies a single authorized folder and its persistence hooks.
+export function mountStudio({folder,initialId,initialView,onSave,onView}={}){
 const motion=matchMedia('(prefers-reduced-motion: reduce)');
 const params=new URLSearchParams(location.search);
 // An embed can request less motion, never override the device preference.
 const reduced=()=>motion.matches||params.get('motion')==='reduce';
-const embed=params.get('embed')==='1';
+const embed=!!folder||params.get('embed')==='1';
 if(embed)document.body.classList.add('embed');
-let cities=structuredClone(templates);
-let city=cities.find(c=>c.id===params.get('city'))||cities[embed?0:1];
-let wire=params.get('view')==='wire',pane='story',selection='',scenario='success',decision='';
+const cities=folder??[...structuredClone(templates),appDistrict()];
+let city=cities.find(c=>c.id===(initialId??params.get('city')))||cities[embed?0:1];
+let wire=(initialView??params.get('view'))==='wire',pane='story',selection='',scenario='success',decision='';
 let playing=false,loop=true,draw=null,story,frame,elapsed=0,last=null,raf=0,lastDetails='',interacted=false;
 let connecting=false, previewRoute=null, returnTime=0, resumeStory=false;
 const icon=kind=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+({
@@ -173,7 +177,8 @@ function openCity(next,auto){
   mount();zoomBy(1);resetStory(auto);
 }
 $('#studio').addEventListener('pointerdown',()=>{interacted=true});
-$('#district').onchange=e=>openCity(cities.find(c=>c.id===e.target.value),!reduced());
+const rememberView=()=>onView?.(city.id,wire?'wire':'real');
+$('#district').onchange=e=>{openCity(cities.find(c=>c.id===e.target.value),!reduced());rememberView()};
 $('#scenario').onchange=e=>{scenario=e.target.value;resetStory(!reduced())};
 $('#toggle').onclick=()=>playing?stop():play();
 $('#loop').onclick=()=>{$('#loop').setAttribute('aria-pressed',String(loop=!loop))};
@@ -185,7 +190,7 @@ $('#timeline').oninput=e=>{stop();elapsed=+e.target.value;update();controls();if
 $('#fit').onclick=()=>zoomBy(1);
 $('#plus').onclick=()=>zoomBy(Math.min(2.5,zoom+.5));
 $('#minus').onclick=()=>zoomBy(Math.max(1,zoom-.5));
-all('[data-mode]').forEach(el=>el.onclick=()=>{wire=el.dataset.mode==='wire';mount();update()});
+all('[data-mode]').forEach(el=>el.onclick=()=>{wire=el.dataset.mode==='wire';mount();update();rememberView()});
 all('[data-pane]').forEach(el=>el.onclick=()=>showPane(el.dataset.pane));
 $('#details').addEventListener('click',e=>{
   const btn=e.target.closest('button');if(!btn)return;
@@ -200,11 +205,13 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
 motion.addEventListener('change',()=>{stop();update()});
 window.addEventListener('pagehide',stop);
 const editSite=initEditor({
-  getCity:()=>city,cities,dialog:$('#studio-dialog'),
+  getCity:()=>city,cities,dialog:$('#studio-dialog'),persistent:!!onSave,
   stop:()=>{const wasPlaying=playing;stop();return wasPlaying},
   resume:()=>{if(!reduced())play()},
   openCity:(draft,focusId)=>{
+    onSave?.(draft);
     openCity(draft,false);
+    rememberView();
     if(focusId){
       elapsed=frame.siteTimes?.[focusId]??0;
       update();controls();
@@ -275,13 +282,14 @@ function saveHandoff(route){
   const index=city.routes.findIndex(r=>r.id===route.id);
   if(index<0)city.routes.push(route);
   else city.routes[index]=route;
+  onSave?.(city);
   previewHandoff(route);
 }
 const links=initConnections({
-  panel:$('#links-panel'),hint:$('#route-hint'),getCity:()=>city,
+  panel:$('#links-panel'),hint:$('#route-hint'),getCity:()=>city,persistent:!!onSave,
   redraw:renderMap,save:saveHandoff,preview:previewHandoff,
   addSite:()=>editSite(),
-  remove:id=>{city.routes=city.routes.filter(r=>r.id!==id)}
+  remove:id=>{city.routes=city.routes.filter(r=>r.id!==id);onSave?.(city)}
 });
 $('#connect').onclick=()=>connecting?leaveConnect():enterConnect();
 $('#leave-connect').onclick=leaveConnect;
@@ -299,3 +307,7 @@ const observer=new IntersectionObserver(entries=>{
   observer.disconnect();if(!interacted&&!reduced()&&!$('#studio-dialog').open)play();
 },{threshold:.2});
 observer.observe($('#square'));
+return {stop};
+}
+
+if(!document.body.hasAttribute('data-pilot'))mountStudio();

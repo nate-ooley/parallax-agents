@@ -1,6 +1,7 @@
 import { copyFile, lstat, mkdir, rm } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { apps } from '../city-demo/studio-apps.js';
 
 export const PROJECT_ROOT = fileURLToPath(new URL('../', import.meta.url));
 export const DIST_DIR = resolve(PROJECT_ROOT, 'dist');
@@ -14,12 +15,15 @@ export const PUBLIC_FILES = Object.freeze([
   'city-demo/index.html',
   'city-demo/styles.css',
   'city-demo/studio.js',
+  'city-demo/studio-apps.js',
+  'city-demo/studio-tower.js',
   'city-demo/studio.css',
   'city-demo/studio-actors.js',
   'city-demo/studio-fountain.js',
   'city-demo/studio-street.js',
   'city-demo/studio-wire.js',
   'city-demo/studio-scene.js',
+  'city-demo/studio-layers.js',
   'city-demo/studio-geometry.js',
   'city-demo/studio-story.js',
   'city-demo/studio-editor.js',
@@ -28,10 +32,7 @@ export const PUBLIC_FILES = Object.freeze([
   'city-demo/demo.js',
   'city-demo/demo-team.js',
   'city-demo/art/facades.png',
-  'city-demo/art/gusto.svg',
-  'city-demo/art/jobber.svg',
-  'city-demo/art/maidluxe-white.webp',
-  'city-demo/art/n8n.svg',
+  ...apps.map(app=>'city-demo/art/'+app.file),
   'city-demo/art/square.png',
   'city-demo/art/stories.png',
   'city-demo/engine.js',

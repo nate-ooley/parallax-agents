@@ -85,7 +85,7 @@ function personArt(seed, wire, carrying, featured, stroller) {
   const shirt = wire ? stroke : '#fff2d7';
   const longHair = !carrying && seed % 3 === 1;
   return `<ellipse cy=".25" rx="9" ry="2.1" fill="${wire ? stroke : '#38261b'}" opacity="${wire ? .16 : .31}"/>
-    ${wire ? '' : '<path d="M5 .2Q-12-3-21-4.2L-29-3Q-28-1.1-7 1.25L4 1.5Z" fill="#4b3724" opacity=".18"/>'}
+    ${wire ? '' : '<g data-part="shadow"><ellipse transform="translate(15 3.5) rotate(12)" rx="26" ry="3.8" fill="url(#contact)" opacity=".62"/><path d="M-5 0L11 1.4 26 4 32 4.8Q40 5 36 7.5L30 7.8 13 5 6 2Z" fill="#332630" opacity=".28"/></g>'}
     ${leg(0, fabric, ink, shade, wire ? stroke : '#ffffff40')}
     ${arm(0, jacket, accent, skin, ink, shirt)}
     ${leg(1, fabric, ink, shade, wire ? stroke : '#ffffff50')}
@@ -253,6 +253,11 @@ export function createCast(group) {
       if (root !== next) group.insertBefore(root, next);
       previous = root;
       move(root, `translate(${fmt(x)} ${fmt(y)}) scale(${fmt(facing * scale)} ${fmt(scale)})`);
+      // Counter the figure's mirror so sunlight stays on the left.
+      if (model.parts.shadow && model.facing !== facing) {
+        move(model.parts.shadow, `scale(${facing} 1)`);
+        model.facing = facing;
+      }
       set(root, 'opacity', clamp(opacity));
       if (bird) posePigeon(model.parts, actor, reduced);
       else posePerson(model.parts, actor, seed, reduced);

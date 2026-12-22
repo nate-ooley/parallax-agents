@@ -21,3 +21,6 @@ node_modules/
 .env
 .env.*
 !.env.example
+
+# Isolated local City Studio accounts, history and SQLite files
+.local-pilot/

@@ -58,6 +58,7 @@ function wheel(x) {
 
 function cyclistArt(){
   return `<ellipse rx="33" ry="2.4" fill="#372317" opacity=".25"/>
+    <ellipse data-shadow rx="47" ry="5" fill="url(#contact)" opacity=".67"/>
     <g stroke-linecap="round" stroke-linejoin="round" fill="none">
       ${wheel(-17)}${wheel(17)}
       <path data-leg stroke="#393236" stroke-width="4.6"/>
@@ -105,6 +106,7 @@ function bindBicycle(bike) {
   const [far,near]=bike.querySelectorAll('[data-leg]');
   const crank=bike.querySelector('[data-crank]'), shoe=bike.querySelector('[data-shoe]');
   const rider=bike.querySelector('[data-rider]'), seam=bike.querySelector('[data-seam]');
+  const shadow=bike.querySelector('[data-shadow]');
   return seconds => {
     const time = seconds%70;
     const reverse = time>=35;
@@ -117,6 +119,7 @@ function bindBicycle(bike) {
     const y=746+36*slope(x)+4*Math.sin(x/380);
     const scale=1.15, roll=distance/(11.6*scale), angle=roll/2.15;
     bike.setAttribute('transform',`translate(${round(x)} ${round(y)}) scale(${reverse?-scale:scale} ${scale})`);
+    shadow.setAttribute('transform',`scale(${reverse?-1:1} 1) translate(22 4) rotate(9)`);
     for (const wheel of wheels) wheel.setAttribute('transform',`rotate(${round(roll*180/Math.PI)})`);
     const a=leg(angle), b=leg(angle+Math.PI);
     crank.setAttribute('d',`M${round(a.x)} ${round(a.y)}L${round(b.x)} ${round(b.y)}`);

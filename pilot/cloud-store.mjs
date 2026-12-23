@@ -17,8 +17,11 @@ function seal(state, key) {
 }
 
 async function load(blob, key) {
-  // Reads for login, logout and edits must bypass the object cache.
-  const hit = await blob.get(path, {access:'private', useCache:false});
+  // A compressed response carries a weak ETag that Blob will reject on PUT.
+  // Request the uncached original, retaining the strong tag for these bytes.
+  const hit = await blob.get(path, {
+    access:'private', useCache:false, headers:{'Accept-Encoding':'identity'},
+  });
   if (hit === null) return {};
   if (hit.statusCode !== 200 || !hit.blob.etag || hit.blob.size > maxSize) throw Error('Cannot read workspace');
   const bytes = Buffer.from(await new Response(hit.stream).arrayBuffer());

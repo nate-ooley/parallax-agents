@@ -27,7 +27,9 @@ function privateBlob() {
       blob.reads.push({path, options});
       if (blob.failure === 'get') throw Error('private read error');
       if (!blob.bytes) return null;
-      return {statusCode:200, stream:new Response(blob.bytes).body, blob:{etag:String(blob.version), size:blob.bytes.length}};
+      const compressed = new Headers(options.headers).get('accept-encoding') !== 'identity';
+      const etag = (compressed ? 'W/' : '') + '"' + blob.version + '"';
+      return {statusCode:200, stream:new Response(blob.bytes).body, blob:{etag, size:blob.bytes.length}};
     },
     async put(path, bytes, options) {
       blob.writes.push({path, options});
@@ -37,10 +39,10 @@ function privateBlob() {
         blob.beforePut = null;
         await compete();
       }
-      if (blob.bytes && options.ifMatch !== String(blob.version))
+      if (blob.bytes && options.ifMatch !== '"' + blob.version + '"')
         throw Object.assign(Error('Concurrent change'), {name:'BlobPreconditionFailedError'});
       blob.bytes = Buffer.from(bytes);
-      return {etag:String(++blob.version)};
+      return {etag:'"' + (++blob.version) + '"'};
     },
   };
   return blob;
@@ -122,6 +124,7 @@ test('a new customer session sees the saved admin edit while other customers rem
   for (const {options} of blob.reads) {
     assert.equal(options.access, 'private');
     assert.equal(options.useCache, false);
+    assert.equal(new Headers(options.headers).get('accept-encoding'), 'identity');
   }
   assert.equal(blob.writes[0].options.allowOverwrite, false);
   for (const {options} of blob.writes) {

@@ -14,48 +14,11 @@ const queue=[];
 let writing=false;
 const busy=()=>writing||queue.length>0;
 const preview=document.body.dataset.pilot==='preview';
-const snapshotKey='parallax.city-studio.preview';
-let pending=Promise.resolve();
-
-function savedPreview(){
-  let snapshot;
-  try{snapshot=localStorage.getItem(snapshotKey)}
-  catch{throw Error('Allow site storage in this browser, then reload the preview.')}
-  if(snapshot==='' || (snapshot===null && session))throw Error('The saved preview is missing. Reload before editing.');
-  return snapshot;
-}
-function savePreview(previous,snapshot){
-  if(typeof snapshot!=='string'||!snapshot)throw Error('The preview did not return a valid save. Reload to try again.');
-  if(savedPreview()!==previous)throw Error('Another tab saved changes. Reload the preview and try again.');
-  try{localStorage.setItem(snapshotKey,snapshot)}
-  catch{throw Error('This browser could not save the preview. Allow site storage or free up space and retry.')}
-}
-
-// Each operation reads the latest encrypted snapshot and commits its replacement
-// before another tab can use it. Older browsers still serialize this tab's work.
-function coordinate(work){
-  if(navigator.locks?.request)return navigator.locks.request(snapshotKey,work);
-  const result=pending.then(work);
-  pending=result.catch(()=>{});
-  return result;
-}
 
 async function request(path,method='GET',body){
+  const endpoint=preview?'/api/pilot?path='+encodeURIComponent(path):'/api/'+path;
   const headers={'Accept':'application/json'};
   if(session)headers['X-Pilot-Session']=session.sessionId;
-  if(!preview)return send('/api/'+path,method,headers,body);
-  headers['X-Pilot-Method']=method;
-  return coordinate(async()=>{
-    const snapshot=savedPreview();
-    const data=await send('/api/pilot?path='+encodeURIComponent(path),'POST',headers,{snapshot,body:body??null});
-    if(Object.hasOwn(data,'snapshot')){
-      savePreview(snapshot,data.snapshot);
-      delete data.snapshot;
-    }
-    return data;
-  });
-}
-async function send(endpoint,method,headers,body){
   if(body)headers['Content-Type']='application/json';
   const response=await fetch(endpoint,{method,headers,body:body&&JSON.stringify(body),cache:'no-store',credentials:'same-origin',redirect:'error'});
   if(!response.headers.get('content-type')?.includes('application/json'))throw Error('Reload City Studio to reconnect.');
@@ -200,7 +163,13 @@ async function drain(){
         const version=records.get(job.city.id)?.version||0;
         const updated=await request('folders/'+current.folder+'/cities/'+job.city.id,'PUT',{city:job.city,version});
         records.set(job.city.id,updated);
-      }else session.preference=await request('preference','PUT',job);
+      }else{
+        // Compare after earlier queued changes have finished, including quick
+        // switches back to the first view while another save is in flight.
+        const pref=session.preference;
+        if(pref?.customerId!==job.customerId||pref.cityId!==job.cityId||pref.view!==job.view)
+          session.preference=await request('preference','PUT',job);
+      }
       queue.shift();
     }
   }catch(e){

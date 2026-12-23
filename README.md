@@ -4,8 +4,8 @@ A cinematic marketing site for **Parallax Agents** — deploy a swarm of frontie
 agents (Anthropic, OpenAI, Gemini) to run your business. Design, deploy, and
 orchestrate 20–30 agents per employee from one console.
 
-> Zero-dependency site with the existing marketing homepage, a synthetic-data
-> agent demo, a private HighLevel workflow viewer, and server endpoints. No application framework.
+> The site includes a marketing homepage, a synthetic-data agent demo, a private
+> HighLevel workflow viewer and a shared City Studio preview.
 
 ## Highlights
 
@@ -19,7 +19,7 @@ orchestrate 20–30 agents per employee from one console.
 
 ## Run locally
 
-Use Node.js 22. The public site and demo need no dependency installation or environment variables.
+Use Node.js 22. The public site and demo need no environment variables. Run `npm ci` before the full test suite to install the server-side storage client.
 
 ```bash
 npm run dev
@@ -64,13 +64,15 @@ This pilot is for local evaluation with the four supplied accounts. The database
 
 ### Protected City Studio preview
 
-The Vercel preview on `codex/city-studio-preview` adds `/city-demo/studio.html` when both branch secrets are configured. Complete Vercel authentication first. Use the four fictional emails listed above with their separate preview passwords. The local launcher passwords only work on the Mac.
+Open `/city-demo/studio.html` on the protected Vercel preview for `codex/city-studio-preview`. Complete Vercel authentication on each device. Use the four fictional email addresses above with their separate preview passwords.
 
-The Node function at `/api/pilot` validates credentials and enforces folder access. The server recreates a temporary SQLite database from sample data and the browser's encrypted snapshot on each request. Only the server has the key. Edit a city, sign out, and sign in as the other role in the same browser on the same URL to see the changes. Other browsers and deployment URLs have independent copies. Clearing site data discards the edits.
+To test a shared edit, sign in as the admin, open Saint-Martin in Lumière Renovations, and change a building or route. Wait for **Saved**. On another device, sign in as `lumiere@parallax.test` and open Saint-Martin. **Saved changes** shows who made the edit. Reload an already open neighborhood or use **Refresh map** to see changes from other sessions. A conflict requires reloading the saved version before reapplying your edits.
 
-Use synthetic data only. The preview has a 2 MiB encrypted snapshot limit, an eight-hour session cookie, and no shared hosted database. Browser copies can be rolled back, including session state, so this is unsuitable for production accounts or sensitive records. The preview has no access to the private viewer's integration settings.
+The Node function at `/api/pilot` validates sign-ins and restricts each customer to their own folder. It loads the shared sample database from an encrypted snapshot in private Vercel Blob storage. Conditional writes protect against simultaneous updates. This setup is for a small pilot with synthetic data. The Mac launcher and any browser-only copies from earlier previews remain separate. The cloud preview does not import those edits or connect to HighLevel or payroll.
 
-Keep `PARALLAX_PREVIEW_USERS` (JSON mapping each sample account ID to its base64url scrypt salt and verifier) and `PARALLAX_PREVIEW_KEY` (32 random bytes encoded as base64url) in the preview branch's server secrets. Never add credentials or the local database to Git. The API returns 404 outside this configured preview.
+Keep each folder below 3 MiB including its history. Use small sign images. The preview reads the whole workspace for each request and stores an updated copy after a successful write. Sessions expire after eight hours.
+
+For deployment, connect a private Blob store to the preview environment using `BLOB_STORE_ID` with Vercel OIDC or a server-only `BLOB_READ_WRITE_TOKEN`. Keep `PARALLAX_PREVIEW_USERS` (JSON mapping each sample account ID to its base64url scrypt salt and verifier) and `PARALLAX_PREVIEW_KEY` (32 random bytes encoded as base64url) in the preview branch's server secrets. Preserve the encryption key across deployments to read saved changes. Never add credentials or the local database to Git. The public build excludes the sign-in page.
 
 ## Private HighLevel city
 
@@ -109,7 +111,8 @@ styles.css    design system + section styling
 main.js       swarm, constellation, parallax, interactions
 city-demo/   interactive agent quarter and its tests
 city-live/   private workflow city and sign-in interface
-api/         health, private session, and read-only HighLevel handlers
+api/         health, City Studio, private session and read-only HighLevel handlers
+pilot/       City Studio sign-in, folders, admin map and database
 lib/         server-only authentication and HighLevel projection
 scripts/     dependency-free build and local server
 dist/        generated public assets (ignored by Git)

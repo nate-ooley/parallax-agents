@@ -48,7 +48,8 @@ function previewEnabled() {
   return process.env.VERCEL_ENV === 'preview' &&
     process.env.VERCEL_GIT_COMMIT_REF === 'codex/city-studio-preview' &&
     /^[\w-]{43}$/.test(process.env.PARALLAX_PREVIEW_KEY) &&
-    Boolean(process.env.PARALLAX_PREVIEW_USERS?.trim());
+    Boolean(process.env.PARALLAX_PREVIEW_USERS?.trim()) &&
+    Boolean(process.env.BLOB_STORE_ID?.trim() || process.env.BLOB_READ_WRITE_TOKEN?.trim());
 }
 
 export function renderPilot(template, source) {
@@ -80,8 +81,9 @@ export async function build() {
     const page = renderPilot(template, source)
       .replace('<body data-pilot>', '<body data-pilot="preview">')
       .replace('LOCAL PILOT', 'PRIVATE PREVIEW')
-      .replace('Local · Sample data', 'Preview · Sample data')
-      .replaceAll('<!-- PREVIEW STORAGE -->', ' Sample edits stay in this browser on this preview URL.');
+      .replace('Local · Sample data', 'Shared preview · Sample data')
+      .replace('<!-- PREVIEW SIGN IN -->', ' Admins and customers share saved edits across devices within each customer folder.')
+      .replace('<!-- PREVIEW HISTORY -->', ' Edits are shared across devices in this folder. Reload the page to see the latest changes.');
     await writeFile(resolve(out, 'studio.html'), page);
     await Promise.all(previewFiles.slice(1).map(file => copyFile(
       resolve(PROJECT_ROOT, file), resolve(out, file.slice('pilot/'.length)),

@@ -10,5 +10,8 @@
     "dev": "node scripts/dev.mjs",
     "pilot": "node pilot/server.mjs",
     "test": "node --test city-demo/engine.test.mjs city-demo/connections.test.mjs lib/*.test.mjs tests/*.test.mjs"
+  },
+  "dependencies": {
+    "@vercel/blob": "3.0.1"
   }
 }
